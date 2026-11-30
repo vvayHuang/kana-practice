@@ -1598,6 +1598,13 @@ body.is-playing .wrap {
   margin-left: -1.5px;
 }
 
+/* 小的假名（ゃゅょ、っ）照稿紙的寫法：字寫小一點，靠在格子左下，一眼看出是拗音、促音 */
+.box.small {
+  font-size: calc(var(--box) * 0.56);
+  place-items: end start;
+  padding: 0 0 calc(var(--box) * 0.08) calc(var(--box) * 0.08);
+}
+
 .prompt-main.meaning {
   font-family: var(--font-brush);
   font-size: clamp(36px, 11vw, 56px);

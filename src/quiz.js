@@ -1,4 +1,4 @@
-import { GROUPS, ALL, toKatakana, display, keyOf, confusables } from './kana.js';
+import { GROUPS, ALL, toKatakana, display, keyOf, confusables, isSmallKana } from './kana.js';
 import { WORDS } from './words.js';
 import { getPref, setPref, record, mastery, getStat, weight, onStatsChange, slowLimit } from './store.js';
 import { DEFAULT_GROUPS, itemsIn, scriptsFor, wordsIn } from './range.js';
@@ -551,7 +551,7 @@ export function mountQuiz(root, content, opts = {}) {
         <section class="sheet prompt${explain ? ' answered' : ''}">
           <p class="prompt-label">${view.label}</p>
           <div class="prompt-main ${view.cls}"${showsKana ? ` lang="ja" style="--n:${chars.length}"` : ''}>${
-            showsKana ? chars.map((ch) => `<span class="box">${ch}</span>`).join('') : view.main
+            showsKana ? chars.map((ch) => `<span class="box${isSmallKana(ch) ? ' small' : ''}">${ch}</span>`).join('') : view.main
           }</div>
           ${
             showsKana || game.answered
