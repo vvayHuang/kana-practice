@@ -30,6 +30,7 @@
   --miss: #9c1747;
   --miss-soft: #f6e2ea;
   --shu: #cc3a1e;
+  --wash: #15171c; /* 開始測驗時暈開的墨 */
   /* 答錯用臙脂紅（偏紫、偏深），答對的印章用朱（偏橘、偏亮），兩種紅一眼就分得出來；答對的選項用綠 */
   --ok: #1d6b3e;
   --ok-soft: #e3f2e7;
@@ -70,6 +71,7 @@
     --miss: #f58bb4;
     --miss-soft: #43202f;
     --shu: #ff7f50;
+    --wash: #05070c;
     --ok: #7fd9a2;
     --ok-soft: #1d3527;
     --lift: 0 8px 24px rgb(0 0 0 / 0.5);
@@ -100,6 +102,7 @@
   --miss: #f58bb4;
   --miss-soft: #43202f;
   --shu: #ff7f50;
+  --wash: #05070c;
   --ok: #7fd9a2;
   --ok-soft: #1d3527;
   --lift: 0 8px 24px rgb(0 0 0 / 0.5);
@@ -2209,6 +2212,36 @@ body.is-playing .wrap {
   100% {
     opacity: 1;
     transform: scale(1) rotate(-8deg);
+  }
+}
+
+/* 墨水進場：開始一輪測驗時，墨從按鈕暈開蓋滿畫面再退掉（動畫寫在 ui.js 的 inkWash）。
+   每一滴墨是一個小圓，中心是實心的墨，外圈三成慢慢淡掉，像墨在紙上暈開的邊 */
+.ink-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.ink-wash span {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--wash) 70%, transparent);
+  will-change: transform;
+}
+
+/* 墨退掉時，第一題像墨滲進紙裡一樣，從模糊變清楚 */
+.prompt.ink-in > * {
+  animation: ink-soak 0.5s 0.06s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes ink-soak {
+  from {
+    opacity: 0;
+    filter: blur(6px);
   }
 }
 

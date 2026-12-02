@@ -16,6 +16,7 @@ colors:
   crimson: "#9c1747"
   crimson-soft: "#f6e2ea"
   seal-vermilion: "#cc3a1e"
+  wash: "#15171c"
   correct-green: "#1d6b3e"
   correct-green-soft: "#e3f2e7"
 typography:
@@ -146,6 +147,7 @@ Paper and ink carry the whole interface. Three status colours appear only when a
 - **Ink Secondary** (#3f4450) and **Ink Tertiary** (#5d6370): supporting text, both above 4.5:1 on paper.
 - **Band Raised** (#2e313a): hover on the inactive tab and the buttons in the band. **On Band** (#fbfaf6) and **On Band Muted** (#adb1bc): text, icons and outlines in the band.
 - **Rule** (#c9cace): hairlines between cells. **Guide** (#dddcd6): dashed centre guides inside cells.
+- **Wash** (#15171c, at night #05070c, a little deeper than the night desk so it still shows): only the ink that spreads across the screen when a round starts.
 
 At night the page becomes a dark desk (#0f131d) with slightly lighter sheets (#232836) lying on it, ink turns light (#eef0f4), crimson becomes #f58bb4 and the seal #ff7f50. Only at night do sheets differ from the ground.
 
@@ -239,6 +241,12 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 ### Correct stamp
 - A right answer, in every quiz type, stamps a 44px square seal into the top left corner of the question sheet: solid Seal Vermilion with 正 over 解 in paper-coloured WenKai, its edge roughened by an SVG displacement filter (the characters stay sharp), tilted -8°. It sits in the gutter beside the question label, so it never covers text or moves anything.
 - Motion: in 0.4s it drops from 1.7× size, fading in, presses down to 0.92× and settles. Under reduced motion it simply appears. A wrong answer gets no stamp.
+
+### Ink entrance
+- Starting a round (開始測驗, 再來一輪, 再練一次答錯的) spreads ink out of the pressed button until it covers the screen, swaps to the first question underneath, then lets the ink fade away while the question soaks in from a 6px blur.
+- The ink is three soft-edged drops (solid to 70% of the radius, feathered beyond), the second and third a little off centre and 40ms and 70ms late, so the edge is never a perfect circle. Each drop is a 200px circle scaled up with a transform rather than a screen-sized circle, which keeps it smooth on phones.
+- Timing: the drops seep slowly out of the button, then spread (460ms, ease-in-out); the ink fades over 380ms; the question soaks in over 0.5s. The question is readable after about 0.65s, and answer time is measured from when the ink starts to fade.
+- Taps are blocked while the ink covers the screen. Under reduced motion there is no ink; the question just appears.
 
 ## Do's and Don'ts
 

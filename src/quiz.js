@@ -6,7 +6,7 @@ import { entryHTML, markWord } from './entry.js';
 import { sentencesIn, sentenceKey, prepSentence } from './sentences.js';
 import { SCENES, SCENE_BY_ID, SCENE_ITEMS, sceneKey } from './scenes.js';
 import { say, canSpeak } from './speech.js';
-import { icons } from './ui.js';
+import { icons, inkWash } from './ui.js';
 
 const MODES = { k2r: '看假名 選拼音', r2k: '看拼音 選假名' };
 const WORD_MODES = { read: '單字→拼音', mean: '單字→意思', pick: '意思→單字' };
@@ -261,6 +261,15 @@ export function mountQuiz(root, content, opts = {}) {
     const { qs, pool, mode, ready } = cfgQuestions();
     if (ready) start(pickQuestions(qs, cfg.length), pool, mode);
   }
+
+  // 開始一輪時墨水進場：墨從按下的按鈕暈開蓋滿畫面，退掉時第一題像墨滲進紙裡一樣浮出來。
+  // 墨還蓋著的時候離開了這一頁，就不開始。
+  const inkStart = (btn, go) =>
+    inkWash(btn, () => {
+      if (!el.isConnected) return;
+      go();
+      el.querySelector('.prompt')?.classList.add('ink-in');
+    });
 
   function answer(idx) {
     if (screen !== 'play' || game.answered) return;
@@ -828,7 +837,7 @@ export function mountQuiz(root, content, opts = {}) {
     } else {
       const q = game?.qs[game.i];
       switch (t.dataset.act) {
-        case 'start': return startFromCfg();
+        case 'start': return inkStart(t, startFromCfg);
         case 'next': return next();
         case 'speak': return q && say(speakText(q), { force: true });
         case 'speak-they': return q?.item.they && say(q.item.they.ja, { force: true });
@@ -840,11 +849,12 @@ export function mountQuiz(root, content, opts = {}) {
           }
           return;
         case 'speak-ex': return q?.item.dict && say(q.item.dict.ex, { force: true });
-        case 'again': return startFromCfg();
+        case 'again': return inkStart(t, startFromCfg);
         case 'retry-miss': {
           // 句子題沿用原本的題型
           const qs = uniqBy(game.mistakes, qKey).map(({ item, script, mode }) => ({ item, script, mode }));
-          return start(qs, game.pool, game.mode);
+          const { pool, mode } = game;
+          return inkStart(t, () => start(qs, pool, mode));
         }
         case 'quit':
         case 'setup':

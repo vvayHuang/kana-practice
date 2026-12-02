@@ -24,3 +24,65 @@ export function toast(msg) {
   clearTimeout(timer);
   timer = setTimeout(() => el.classList.remove('show'), 2800);
 }
+
+// 墨水進場：墨從 origin（按下去的按鈕）暈開，蓋滿畫面時呼叫 swap() 換畫面，再把墨退掉。
+// 三滴墨的中心稍微錯開、晚一點點才暈開，邊緣才不會是完美的圓。
+// 墨滴用小的圓放大，不直接畫一個比螢幕還大的圓，手機上比較順。
+// 開了「減少動態」或瀏覽器不支援時，直接換畫面。
+const DROP = 200; // 墨滴原本的直徑（px），和 CSS 的 .ink-wash span 一樣
+const SOLID = 0.7; // 墨滴從中心到 70% 半徑是實心的，外圈是暈開的邊
+let inking = false;
+
+export function inkWash(origin, swap) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still || !origin || !document.body.animate) return swap();
+  if (inking) return;
+  inking = true;
+
+  const box = origin.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const w = innerWidth;
+  const h = innerHeight;
+  const wash = document.createElement('div');
+  wash.className = 'ink-wash';
+  wash.setAttribute('aria-hidden', 'true');
+
+  // [往右偏多少（螢幕寬的比例）、往下偏多少（螢幕高的比例）、晚幾毫秒]
+  const drops = [
+    [0, 0, 0],
+    [0.14, -0.09, 40],
+    [-0.11, 0.1, 70],
+  ].map(([dx, dy, delay]) => {
+    const cx = x + dx * w;
+    const cy = y + dy * h;
+    // 每一滴都放大到實心部分蓋住離它最遠的角落
+    const far = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
+    const drop = document.createElement('span');
+    drop.style.left = `${cx - DROP / 2}px`;
+    drop.style.top = `${cy - DROP / 2}px`;
+    wash.appendChild(drop);
+    // 先慢慢從按鈕滲出來，再一口氣暈開：要放大十幾倍，太快開始就看不到墨是從按鈕來的
+    return drop.animate([{ transform: 'scale(0.04)' }, { transform: `scale(${(far * 2) / SOLID / DROP})` }], {
+      duration: 460,
+      delay,
+      easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
+      fill: 'both',
+    });
+  });
+  document.body.appendChild(wash);
+
+  const done = () => {
+    wash.remove();
+    inking = false;
+  };
+  // 第一滴放到最大時已經蓋滿整個畫面，這時候換畫面
+  drops[0].finished
+    .then(() => {
+      swap();
+      wash.style.pointerEvents = 'none'; // 墨開始退時就可以作答
+      return wash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' })
+        .finished;
+    })
+    .then(done, done);
+}
