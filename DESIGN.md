@@ -135,7 +135,7 @@ Paper and ink carry the whole interface. Two status colours appear only when an 
 ### Secondary
 - **Teacher's Vermilion** (#c2301a): the cross on a wrong option, the wrong-answer message, the often-missed mark on a kana, and the note that says how many selected kana are often missed.
 - **Vermilion Wash** (#fbe8e3): fill of the option the learner got wrong.
-- **Correct Green** (#1d6b3e) and **Green Wash** (#e3f2e7): the right option, and only the option. The owner asked for status colour on the options and not on the feedback line, which stays paper with an ink border. Mastery marks stay ink.
+- **Correct Green** (#1d6b3e) and **Green Wash** (#e3f2e7): the right option and the 正解 stamp on the question sheet, nothing else. The owner asked for status colour on the options and not on the feedback line, which stays paper with an ink border. Mastery marks stay ink.
 - At night: vermilion #ff8f76 on #40261f, green #7fd9a2 on #1d3527.
 
 ### Neutral
@@ -233,6 +233,10 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 
 ### Answer option
 - Paper tile with a 1.5px ink border, 76px tall. After answering: the right option turns Green Wash with a 4px green frame and a green ring drawn at its right edge; a wrong pick turns Vermilion Wash with a vermilion cross drawn in two strokes; the rest drop to dashed Ink Tertiary outlines.
+
+### Correct stamp
+- A right answer, in every quiz type, stamps a 44px square seal into the top left corner of the question sheet: solid Correct Green with 正 over 解 in paper-coloured WenKai, its edge roughened by an SVG displacement filter (the characters stay sharp), tilted -8°. It sits in the gutter beside the question label, so it never covers text or moves anything.
+- Motion: in 0.4s it drops from 1.7× size, fading in, presses down to 0.92× and settles. Under reduced motion it simply appears. A wrong answer gets no stamp.
 
 ## Do's and Don'ts
 

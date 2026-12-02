@@ -131,6 +131,16 @@ const STRIKE = `<svg class="strike" viewBox="0 0 24 24" aria-hidden="true">
 const RING = `<svg class="strike" viewBox="0 0 24 24" aria-hidden="true">
   <circle cx="12" cy="12" r="9" transform="rotate(-90 12 12)" /></svg>`;
 
+// 答對時蓋在題目紙左上角的「正解」印章；濾鏡只讓印章的邊有一點蓋印的粗糙感，字保持清楚
+const STAMP = `<svg class="stamp" viewBox="0 0 48 48" aria-hidden="true">
+  <filter id="stamp-rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" />
+    <feDisplacementMap in="SourceGraphic" scale="1.8" />
+  </filter>
+  <rect x="3" y="3" width="42" height="42" rx="2" filter="url(#stamp-rough)" />
+  <text x="24" y="15.5">正</text>
+  <text x="24" y="33.5">解</text></svg>`;
+
 const seg = (field, opts, cur) => `
   <div class="seg block" role="group" data-field="${field}">
     ${Object.entries(opts)
@@ -549,6 +559,7 @@ export function mountQuiz(root, content, opts = {}) {
         ${playTopHTML()}
 
         <section class="sheet prompt${explain ? ' answered' : ''}">
+          ${ok ? STAMP : ''}
           <p class="prompt-label">${view.label}</p>
           <div class="prompt-main ${view.cls}"${showsKana ? ` lang="ja" style="--n:${chars.length}"` : ''}>${
             showsKana ? chars.map((ch) => `<span class="box">${ch}</span>`).join('') : view.main
@@ -600,6 +611,7 @@ export function mountQuiz(root, content, opts = {}) {
       <div class="play">
         ${playTopHTML()}
         <section class="sheet prompt s-prompt sc-prompt${answered ? ' answered' : ''}">
+          ${ok ? STAMP : ''}
           <p class="prompt-label">情境題・${SCENE_BY_ID[it.scene].name}</p>
           ${
             answered && it.answer.ja
@@ -689,6 +701,7 @@ export function mountQuiz(root, content, opts = {}) {
       <div class="play">
         ${playTopHTML()}
         <section class="sheet prompt s-prompt${answered ? ' answered' : ''}">
+          ${ok ? STAMP : ''}
           <p class="prompt-label">${label}</p>
           ${
             q.mode === 'mean' || answered

@@ -2165,6 +2165,50 @@ body.is-playing .wrap {
   }
 }
 
+/* 答對時在題目紙左上角蓋一個「正解」章：從上面落下、壓一下再定住。
+   章用答對的綠色，放在題目說明左邊的空白裡，不蓋住字，也不推動版面 */
+.stamp {
+  position: absolute;
+  top: 10px;
+  left: 8px;
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+  pointer-events: none;
+  transform: rotate(-8deg);
+  animation: stamp 0.4s backwards;
+}
+
+.stamp rect {
+  fill: var(--ok);
+}
+
+.stamp text {
+  fill: var(--paper);
+  font-family: var(--font-brush);
+  font-size: 16px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.7) rotate(-16deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-7deg);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
 .feedback {
   height: 72px;
   margin-top: 8px;
