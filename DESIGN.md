@@ -1,6 +1,6 @@
 ---
 name: かな練習帳
-description: A kana practice sheet, ink on white paper under an ink header band, with vermilion kept for correction.
+description: A kana practice sheet, ink on white paper under an ink header band, with crimson kept for correction and a vermilion seal for a right answer.
 colors:
   band: "#15171c"
   band-raised: "#2e313a"
@@ -13,8 +13,10 @@ colors:
   ink-tertiary: "#5d6370"
   rule: "#c9cace"
   guide: "#dddcd6"
-  vermilion: "#c2301a"
-  vermilion-soft: "#fbe8e3"
+  crimson: "#9c1747"
+  crimson-soft: "#f6e2ea"
+  seal-vermilion: "#cc3a1e"
+  wash: "#15171c"
   correct-green: "#1d6b3e"
   correct-green-soft: "#e3f2e7"
 typography:
@@ -102,8 +104,8 @@ components:
     rounded: "{rounded.sheet}"
     height: "76px"
   option-wrong:
-    backgroundColor: "{colors.vermilion-soft}"
-    textColor: "{colors.vermilion}"
+    backgroundColor: "{colors.crimson-soft}"
+    textColor: "{colors.crimson}"
 ---
 
 # Design System: かな練習帳
@@ -112,7 +114,7 @@ components:
 
 **Creative North Star: "The Practice Sheet"**
 
-The whole page is one sheet of white practice paper. Everything the learner reads is written in ink. Colour is kept for answer status: vermilion where something was wrong, green where an answer was right. A single ink band across the top carries the two tabs and the sound button; there is no logo or product name in it.
+The whole page is one sheet of white practice paper. Everything the learner reads is written in ink. Colour is kept for answer status: crimson where something was wrong, green on the right option and a vermilion 正解 seal stamped on the question. A single ink band across the top carries the two tabs and the sound button; there is no logo or product name in it.
 
 The kana is the subject. It sits in a ruled practice cell with dashed centre guides, the same cell whether it is one of 46 in the chart, a missed kana in the results, or the single large character of a quiz question. Controls stay plain: a selected thing is filled with ink, an unselected thing is an outline.
 
@@ -127,16 +129,17 @@ Two earlier looks were rejected by the owner and are not to be reintroduced: rou
 
 ## Colors
 
-Paper and ink carry the whole interface. Two status colours appear only when an answer is judged.
+Paper and ink carry the whole interface. Three status colours appear only when an answer is judged.
 
 ### Primary
 - **Sumi Ink** (#15171c): all text, primary buttons, selected segments and rows, table frames, and the header band.
 
 ### Secondary
-- **Teacher's Vermilion** (#c2301a): the cross on a wrong option, the wrong-answer message, the often-missed mark on a kana, and the note that says how many selected kana are often missed.
-- **Vermilion Wash** (#fbe8e3): fill of the option the learner got wrong.
+- **Correction Crimson** (#9c1747): the cross on a wrong option, the wrong-answer message, the often-missed mark on a kana, and the note that says how many selected kana are often missed. A deep red leaning to purple, so it never reads as the seal.
+- **Crimson Wash** (#f6e2ea): fill of the option the learner got wrong.
+- **Seal Vermilion** (#cc3a1e): the seals that reward right answers (正解, the streak seals, and 満点 / よくできました on the result sheet), nothing else. The owner asked for a traditional red 朱印, and for the wrong-answer red to change to one that does not look like it; the two reds differ in hue (vermilion leans orange) and in lightness.
 - **Correct Green** (#1d6b3e) and **Green Wash** (#e3f2e7): the right option, and only the option. The owner asked for status colour on the options and not on the feedback line, which stays paper with an ink border. Mastery marks stay ink.
-- At night: vermilion #ff8f76 on #40261f, green #7fd9a2 on #1d3527.
+- At night: crimson #f58bb4 on #43202f, seal vermilion #ff7f50, green #7fd9a2 on #1d3527.
 
 ### Neutral
 - **Paper** (#fbfaf6): the page and every cell.
@@ -144,11 +147,12 @@ Paper and ink carry the whole interface. Two status colours appear only when an 
 - **Ink Secondary** (#3f4450) and **Ink Tertiary** (#5d6370): supporting text, both above 4.5:1 on paper.
 - **Band Raised** (#2e313a): hover on the inactive tab and the buttons in the band. **On Band** (#fbfaf6) and **On Band Muted** (#adb1bc): text, icons and outlines in the band.
 - **Rule** (#c9cace): hairlines between cells. **Guide** (#dddcd6): dashed centre guides inside cells.
+- **Wash** (#15171c, at night #05070c, a little deeper than the night desk so it still shows): only the ink that spreads across the screen when a round starts.
 
-At night the page becomes a dark desk (#0f131d) with slightly lighter sheets (#232836) lying on it, ink turns light (#eef0f4) and vermilion becomes #ff8f76. Only at night do sheets differ from the ground.
+At night the page becomes a dark desk (#0f131d) with slightly lighter sheets (#232836) lying on it, ink turns light (#eef0f4), crimson becomes #f58bb4 and the seal #ff7f50. Only at night do sheets differ from the ground.
 
 ### Named Rules
-**The Status Only Rule.** Vermilion means "this was wrong" and green means "this was right". Neither is used for brand, emphasis, links, primary buttons or selection.
+**The Status Only Rule.** Crimson means "this was wrong"; green and the vermilion seal mean "this was right". None of them is used for brand, emphasis, links, primary buttons or selection.
 
 **The Ink Fill Rule.** Selected, current and primary are shown by filling with ink and reversing the text to paper. Colour does not carry selection.
 
@@ -221,7 +225,7 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 - A ruled list inside a 1.5px ink frame, one 52px row per word: mastery mark in a 14px column at the left (nothing for not yet practised), the word in Klee One at 22px with its romaji, and the meaning right-aligned. Tapping a row plays the word and opens its dictionary entry under it; the open row takes a 2.5px ink frame, like the selected cell on the chart. The sentence list uses the same row with the sentence in Klee One at 17px over its meaning.
 
 ### Sentence chips
-- Ordering questions use chips: paper with a 1.5px ink border, 48px tall, the chunk in Klee One at 20px and, with the romaji hint on, its romaji under it. Placed chips sit in an answer line framed in ink, with dashed empty slots for the chunks still to place; a placed chip leaves a dashed outline in the bank so nothing below moves. After checking, the answer line takes the option states: Green Wash with the ring when right, Vermilion Wash with the cross when wrong.
+- Ordering questions use chips: paper with a 1.5px ink border, 48px tall, the chunk in Klee One at 20px and, with the romaji hint on, its romaji under it. Placed chips sit in an answer line framed in ink, with dashed empty slots for the chunks still to place; a placed chip leaves a dashed outline in the bank so nothing below moves. After checking, the answer line takes the option states: Green Wash with the ring when right, Crimson Wash with the cross when wrong.
 - Listening questions show one square 132 by 112 replay button with an ink border; the meaning options are one per row, left-aligned, at 17px.
 
 ### Scene cards and situational questions
@@ -229,10 +233,30 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 - A situational question writes the situation in WenKai at 19px. What the other person says sits in a slip with a 1.5px ink border and a replay button; its meaning appears only after answering. Options are one per row: the Japanese in Klee One at 18px with the romaji hint and the meaning in small sans under it. The meaning line is reserved before answering so the options never grow, and the explanation appears under an ink rule headed 為什麼.
 
 ### Practice cell
-- A square with dashed horizontal and vertical centre guides. In the chart it holds a kana, its romaji at the bottom edge, and a mastery mark in the bottom left corner, never the top right where ゛ and ゜ are written: solid dot for mastered, ring for practising, vermilion cross for often missed.
+- A square with dashed horizontal and vertical centre guides. In the chart it holds a kana, its romaji at the bottom edge, and a mastery mark in the bottom left corner, never the top right where ゛ and ゜ are written: solid dot for mastered, ring for practising, crimson cross for often missed.
 
 ### Answer option
-- Paper tile with a 1.5px ink border, 76px tall. After answering: the right option turns Green Wash with a 4px green frame and a green ring drawn at its right edge; a wrong pick turns Vermilion Wash with a vermilion cross drawn in two strokes; the rest drop to dashed Ink Tertiary outlines.
+- Paper tile with a 1.5px ink border, 76px tall. After answering: the right option turns Green Wash with a 4px green frame and a green ring drawn at its right edge; a wrong pick turns Crimson Wash with a crimson cross drawn in two strokes; the rest drop to dashed Ink Tertiary outlines.
+
+### Correct stamp
+- A right answer, in every quiz type, stamps a 44px square seal into the top left corner of the question sheet: solid Seal Vermilion with 正 over 解 in paper-coloured WenKai, its edge roughened by an SVG displacement filter (the characters stay sharp), tilted -8°. It sits in the gutter beside the question label, so it never covers text or moves anything.
+- Motion: in 0.4s it drops from 1.7× size, fading in, presses down to 0.92× and settles. Under reduced motion it simply appears. A wrong answer gets no stamp.
+- **Streak seals.** At 3 and 5 right answers in a row, and then every 10 up to 100, the seal reads 三連, 五連, 十連, 二十連 … instead of 正解 (three characters drop to 12.5px). As it lands, ink drops splash out from under it and stay on the paper: 3 drops at 三連, 5 at 五連, 8 from 十連 on. From 十連 a thin vermilion frame also spreads from the seal to 1.45× and fades. The drops only fly right and down, so the paper edge never cuts them and they stay clear of the question label. The "連續答對 N 題" line under the question stays as the text equivalent.
+
+### Result seal
+- When a round ends, the result sheet gets a seal in its top right corner after a 0.25s pause, so the score is read first: a full score gets a 76px 満点 seal (tilted -10°, all 8 ink drops, splashing left this time, and the spreading frame); 80% or more gets よくできました as a teacher's rubber stamp, vermilion outline and Klee One lettering on paper, 140 by 38px, tilted -6°; below 80% gets no seal.
+
+### Speaking question
+- Offered in the kana and word quizzes. A kana question is labelled 念出這個假名 and auto-advances after a right answer like the other kana questions; a word question waits for 下一題 under its dictionary entry. When 念出來 is picked for kana, the setup adds a hint to say the sound slowly or lengthen it.
+- In 念出來 the four options give way to one mic pad exactly as tall as them (160px), so the dock never jumps: ink-filled with a 36px mic and 按一下，念出來 in WenKai at 19px. While listening it turns to paper with a 2.5px ink frame, the mic pulses, and the words heard so far appear under it in Klee One. Under it the feedback line says what to do or what was heard, with a ghost 不會念 button.
+- Hearing the word right turns the pad into the right-option state (Green Wash, green frame, ring) showing what was heard, and stamps the seal. A phrase that does not match puts 聽到「…」 in crimson on the feedback line and the pad offers 再念一次; retries are unlimited. 不會念 counts as wrong and leaves the pad as a dashed outline with the word and its romaji.
+- The speaker button stays hidden until the question is answered, so the learner cannot listen and copy. Speaking questions record no answer time.
+
+### Ink entrance
+- Starting a round (開始測驗, 再來一輪, 再練一次答錯的) spreads ink out of the pressed button until it covers the screen, swaps to the first question underneath, then lets the ink fade away while the question soaks in from a 6px blur.
+- The ink is three soft-edged drops (solid to 70% of the radius, feathered beyond), the second and third a little off centre and 40ms and 70ms late, so the edge is never a perfect circle. Each drop is a 200px circle scaled up with a transform rather than a screen-sized circle, which keeps it smooth on phones.
+- Timing: the drops seep slowly out of the button, then spread (460ms, ease-in-out); the ink fades over 380ms; the question soaks in over 0.5s. The question is readable after about 0.65s, and answer time is measured from when the ink starts to fade.
+- Taps are blocked while the ink covers the screen. Under reduced motion there is no ink; the question just appears.
 
 ## Do's and Don'ts
 
@@ -244,7 +268,7 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 - **Do** keep text on paper at Ink Tertiary (#5d6370) or darker.
 
 ### Don't:
-- **Don't** use vermilion for anything except marking something wrong, or green for anything except marking an answer right.
+- **Don't** use crimson for anything except marking something wrong, or green or the vermilion seal for anything except marking an answer right. Don't bring the two reds closer together.
 - **Don't** add rounded cards, soft shadows on resting surfaces, a cream ground, or a coloured ground behind the paper in the light theme.
 - **Don't** put a logo or the product name back in the header band.
 - **Don't** set kana in any face other than Klee One.

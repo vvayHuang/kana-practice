@@ -28,6 +28,7 @@ Practice adapts to the learner. The quiz records right answers, wrong answers an
 - Situational questions cover eight scenes (greetings, self-introduction, restaurant, convenience store, asking the way at a station, shopping, hotel, feeling ill). Each asks what to say in a situation, or how to reply to what someone says; wrong options are mostly phrases that mean something reasonable but suit a different situation, and every option's meaning and an explanation appear after answering. The situational tab bar offers both practices, 情境題 and 例句, as equal buttons.
 - Tapping a kana plays its sound through the browser's Japanese voice.
 - After a word answer, a dictionary-style entry explains the word with an example sentence.
+- The kana and word quizzes can also ask the learner to say the answer aloud (念出來): speech recognition must hear it right to pass. Recognisers often write a word in kanji or as a homophone, so the dictionary's kanji forms and the homophones named in its notes count too. A lone kana is short and often comes back as a same-sound kanji, a lengthened sound or a digit, so those count as well, from a hand-made table that keeps kanji with several readings only under their most common kana (so か said as が does not pass through 下). Kana speaking is the least reliable of the two and needs checking with real learners. Sentences are not offered this way, since recognised sentences come back in kanji that the kana-only data cannot check.
 - Published two ways: GitHub Pages, and a single-file page on claude.ai where practice records sync to the viewer's account.
 
 ## Capabilities and Constraints
@@ -41,6 +42,7 @@ Practice adapts to the learner. The quiz records right answers, wrong answers an
 
 - Name: かな練習帳 (a practice notebook).
 - The owner asked for a 習字帖 (calligraphy practice book) look: ink as the main colour, red reserved for correction marks (wrong answers, often-missed kana).
+- The owner asked for a red 朱印 stamped on a right answer, and for the wrong-answer red to become a different red that does not look like the seal: crimson for wrong, vermilion for the seal.
 - The owner chose a white paper page with an ink header band, and asked for the logo and product name to be removed from the header.
 - The owner finds the previous look generic and does not want it kept.
 
@@ -53,7 +55,7 @@ Practice adapts to the learner. The quiz records right answers, wrong answers an
 
 1. The kana is the subject; the interface stays out of its way.
 2. A beginner who cannot read kana must still be able to operate every control.
-3. Marks on the page mean something: red is the teacher's pen, never decoration.
+3. Marks on the page mean something: crimson is the teacher's pen and the vermilion seal is the teacher's stamp, never decoration.
 4. One hand, one thumb, short sessions.
 
 ## Accessibility & Inclusion

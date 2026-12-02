@@ -1,6 +1,6 @@
-/* 一張習字紙：整頁是白紙，墨色書寫，朱紅只用來批改；頁首是一條墨色的帶子。
+/* 一張習字紙：整頁是白紙，墨色書寫，紅色只用來批改；頁首是一條墨色的帶子。
    底（felt）白天就是紙，夜裡是比紙更深的桌面；紙（paper）是內容；帶（band）是頁首；
-   墨（ink）是文字和主要按鈕；朱（shu）只出現在答錯和常答錯。 */
+   墨（ink）是文字和主要按鈕；臙脂紅（miss）只出現在答錯和常答錯；朱（shu）只用在答對蓋的印章。 */
 
 :root {
   --felt: #fbfaf6;
@@ -27,9 +27,11 @@
   --rule: #c9cace;
   --guide: #dddcd6;
 
-  --shu: #c2301a;
-  --shu-soft: #fbe8e3;
-  /* 狀態色：答對用綠、答錯用朱 */
+  --miss: #9c1747;
+  --miss-soft: #f6e2ea;
+  --shu: #cc3a1e;
+  --wash: #15171c; /* 開始測驗時暈開的墨 */
+  /* 答錯用臙脂紅（偏紫、偏深），答對的印章用朱（偏橘、偏亮），兩種紅一眼就分得出來；答對的選項用綠 */
   --ok: #1d6b3e;
   --ok-soft: #e3f2e7;
 
@@ -66,8 +68,10 @@
     --ink-3: #a0a7b8;
     --rule: #454c60;
     --guide: #353c4e;
-    --shu: #ff8f76;
-    --shu-soft: #40261f;
+    --miss: #f58bb4;
+    --miss-soft: #43202f;
+    --shu: #ff7f50;
+    --wash: #05070c;
     --ok: #7fd9a2;
     --ok-soft: #1d3527;
     --lift: 0 8px 24px rgb(0 0 0 / 0.5);
@@ -95,8 +99,10 @@
   --ink-3: #a0a7b8;
   --rule: #454c60;
   --guide: #353c4e;
-  --shu: #ff8f76;
-  --shu-soft: #40261f;
+  --miss: #f58bb4;
+  --miss-soft: #43202f;
+  --shu: #ff7f50;
+  --wash: #05070c;
   --ok: #7fd9a2;
   --ok-soft: #1d3527;
   --lift: 0 8px 24px rgb(0 0 0 / 0.5);
@@ -692,8 +698,8 @@ button {
   gap: 6px;
 }
 
-/* 熟練度記號：形狀就能分辨，朱色只給常答錯
-   已熟練＝墨點、練習中＝墨圈、常答錯＝朱筆打的叉 */
+/* 熟練度記號：形狀就能分辨，紅色只給常答錯
+   已熟練＝墨點、練習中＝墨圈、常答錯＝紅筆打的叉 */
 .dot,
 .cell::after {
   box-sizing: border-box;
@@ -726,8 +732,8 @@ button {
 .cell.m-weak::after {
   border-radius: 0;
   background:
-    linear-gradient(45deg, transparent 40%, var(--shu) 40% 60%, transparent 60%),
-    linear-gradient(-45deg, transparent 40%, var(--shu) 40% 60%, transparent 60%);
+    linear-gradient(45deg, transparent 40%, var(--miss) 40% 60%, transparent 60%),
+    linear-gradient(-45deg, transparent 40%, var(--miss) 40% 60%, transparent 60%);
 }
 
 .sec-head {
@@ -1412,12 +1418,12 @@ button {
   color: var(--ink-2);
 }
 
-/* 朱筆的提醒：前面有一個朱叉 */
+/* 紅筆的提醒：前面有一個紅叉 */
 .range-note.weak-note {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--shu);
+  color: var(--miss);
   font-weight: 600;
 }
 
@@ -1907,7 +1913,7 @@ body.is-playing .wrap {
   border-radius: var(--r);
 }
 
-/* 檢查後和選項一樣：對了綠框畫圈，錯了朱色打叉 */
+/* 檢查後和選項一樣：對了綠框畫圈，錯了紅色打叉 */
 .s-line.correct {
   border-color: var(--ok);
   background: var(--ok-soft);
@@ -1915,8 +1921,8 @@ body.is-playing .wrap {
 }
 
 .s-line.wrong {
-  border-color: var(--shu);
-  background: var(--shu-soft);
+  border-color: var(--miss);
+  background: var(--miss-soft);
 }
 
 .slot {
@@ -2112,11 +2118,11 @@ body.is-playing .wrap {
   color: var(--ok);
 }
 
-/* 答錯的那一格：朱筆畫叉 */
+/* 答錯的那一格：紅筆畫叉 */
 .opt.wrong {
-  border-color: var(--shu);
-  background: var(--shu-soft);
-  color: var(--shu);
+  border-color: var(--miss);
+  background: var(--miss-soft);
+  color: var(--miss);
 }
 
 /* 沒選到的選項退成虛線框 */
@@ -2128,6 +2134,106 @@ body.is-playing .wrap {
 
 .opt.dim .num {
   color: var(--on-felt-2);
+}
+
+/* 念出來：一個大大的麥克風按鈕，和四個選項一樣高（兩排 76px 加 8px 間隔），換題型時版面不會跳。
+   平常是墨色的主要按鈕；正在聽時變成白紙、框加粗，麥克風一閃一閃，下面寫聽到的字 */
+.say-pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 160px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-brush);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+
+.say-pad > svg:first-child {
+  width: 36px;
+  height: 36px;
+}
+
+.say-pad:active:not(div) {
+  transform: translateY(1px);
+}
+
+.say-label {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.say-heard {
+  min-height: 1.4em;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-kana);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.say-pad.on {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+}
+
+.say-pad.on > svg:first-child {
+  animation: pulse 0.7s ease-in-out infinite alternate;
+}
+
+/* 念對了：和答對的選項一樣，綠底、框加粗，右邊圈起來 */
+.say-pad.correct {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+  box-shadow: inset 0 0 0 2.5px var(--ok);
+  cursor: default;
+}
+
+.say-pad.correct .strike {
+  right: 18px;
+}
+
+/* 不會念：退成虛線框，寫出這個單字和念法 */
+.say-pad.dim {
+  border: 1px dashed var(--on-felt-2);
+  background: transparent;
+  color: var(--on-felt);
+  cursor: default;
+}
+
+.say-answer {
+  font-family: var(--font-kana);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.say-romaji {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--on-felt-2);
+}
+
+/* 還沒念對時，下面那一條的提示 */
+.fb-text.say-note {
+  font-size: 15px;
+  color: var(--ink-2);
 }
 
 .strike {
@@ -2143,7 +2249,7 @@ body.is-playing .wrap {
 .strike path,
 .strike circle {
   fill: none;
-  stroke: var(--shu);
+  stroke: var(--miss);
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-dasharray: 60;
@@ -2162,6 +2268,167 @@ body.is-playing .wrap {
 @keyframes stroke {
   from {
     stroke-dashoffset: 60;
+  }
+}
+
+/* 答對時在題目紙左上角蓋一個「正解」章：從上面落下、壓一下再定住。
+   章是朱印的顏色，和答錯的臙脂紅不同；放在題目說明左邊的空白裡，不蓋住字，也不推動版面 */
+.stamp {
+  --tilt: -8deg; /* 蓋歪的角度，動畫最後停在這裡 */
+  position: absolute;
+  top: 10px;
+  left: 8px;
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+  pointer-events: none;
+  transform: rotate(var(--tilt));
+  animation: stamp 0.4s backwards;
+}
+
+.stamp rect {
+  fill: var(--shu);
+}
+
+.stamp text {
+  fill: var(--paper);
+  font-family: var(--font-brush);
+  font-size: 16px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* 三個字的章（二十連……）字小一點 */
+.stamp.small-text text {
+  font-size: 12.5px;
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.7) rotate(calc(var(--tilt) - 8deg));
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(0.92) rotate(calc(var(--tilt) + 1deg));
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(var(--tilt));
+  }
+}
+
+/* 連續答對的獎勵：章壓下去的那一刻，墨點從章底下往外濺出去，留在紙上 */
+.stamp .drop {
+  fill: var(--shu);
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+  animation: splash 0.32s 0.16s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes splash {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+/* 十連以上和満点：章的外面再擴散一圈框，然後消失 */
+.stamp .ring {
+  fill: none;
+  stroke: var(--shu);
+  stroke-width: 1.5;
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+  opacity: 0;
+  animation: seal-ring 0.5s 0.18s ease-out;
+}
+
+@keyframes seal-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+/* 一輪做完：結果紙右上角的大印，等分數先出來再蓋 */
+.result {
+  position: relative;
+}
+
+.result-stamp {
+  --tilt: -10deg;
+  top: 22px;
+  left: auto;
+  right: 14px;
+  width: 76px;
+  height: 76px;
+  animation-delay: 0.25s;
+}
+
+.result-stamp .drop {
+  animation-delay: 0.41s;
+}
+
+.result-stamp .ring {
+  animation-delay: 0.43s;
+}
+
+/* 八成以上的「よくできました」：老師的橡皮章，朱色的框和字，紙色的底 */
+.result-stamp.praise {
+  --tilt: -6deg;
+  top: 26px;
+  width: 140px;
+  height: 38px;
+}
+
+.stamp.praise rect {
+  fill: none;
+  stroke: var(--shu);
+  stroke-width: 2.4;
+}
+
+.stamp.praise text {
+  fill: var(--shu);
+  font-family: var(--font-kana);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* 墨水進場：開始一輪測驗時，墨從按鈕暈開蓋滿畫面再退掉（動畫寫在 ui.js 的 inkWash）。
+   每一滴墨是一個小圓，中心是實心的墨，外圈三成慢慢淡掉，像墨在紙上暈開的邊 */
+.ink-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.ink-wash span {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--wash) 70%, transparent);
+  will-change: transform;
+}
+
+/* 墨退掉時，第一題像墨滲進紙裡一樣，從模糊變清楚 */
+.prompt.ink-in > * {
+  animation: ink-soak 0.5s 0.06s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes ink-soak {
+  from {
+    opacity: 0;
+    filter: blur(6px);
   }
 }
 
@@ -2200,7 +2467,7 @@ body.is-playing .wrap {
 }
 
 .fb-text.bad {
-  color: var(--shu);
+  color: var(--miss);
 }
 
 .fb-text b {
