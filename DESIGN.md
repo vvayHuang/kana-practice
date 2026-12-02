@@ -246,6 +246,11 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 ### Result seal
 - When a round ends, the result sheet gets a seal in its top right corner after a 0.25s pause, so the score is read first: a full score gets a 76px 満点 seal (tilted -10°, all 8 ink drops, splashing left this time, and the spreading frame); 80% or more gets よくできました as a teacher's rubber stamp, vermilion outline and Klee One lettering on paper, 140 by 38px, tilted -6°; below 80% gets no seal.
 
+### Speaking question
+- In 念出來 the four options give way to one mic pad exactly as tall as them (160px), so the dock never jumps: ink-filled with a 36px mic and 按一下，念出來 in WenKai at 19px. While listening it turns to paper with a 2.5px ink frame, the mic pulses, and the words heard so far appear under it in Klee One. Under it the feedback line says what to do or what was heard, with a ghost 不會念 button.
+- Hearing the word right turns the pad into the right-option state (Green Wash, green frame, ring) showing what was heard, and stamps the seal. A phrase that does not match puts 聽到「…」 in crimson on the feedback line and the pad offers 再念一次; retries are unlimited. 不會念 counts as wrong and leaves the pad as a dashed outline with the word and its romaji.
+- The speaker button stays hidden until the question is answered, so the learner cannot listen and copy. Speaking questions record no answer time.
+
 ### Ink entrance
 - Starting a round (開始測驗, 再來一輪, 再練一次答錯的) spreads ink out of the pressed button until it covers the screen, swaps to the first question underneath, then lets the ink fade away while the question soaks in from a 6px blur.
 - The ink is three soft-edged drops (solid to 70% of the radius, feathered beyond), the second and third a little off centre and 40ms and 70ms late, so the edge is never a perfect circle. Each drop is a 200px circle scaled up with a transform rather than a screen-sized circle, which keeps it smooth on phones.
