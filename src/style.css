@@ -2174,6 +2174,7 @@ body.is-playing .wrap {
 /* 答對時在題目紙左上角蓋一個「正解」章：從上面落下、壓一下再定住。
    章是朱印的顏色，和答錯的臙脂紅不同；放在題目說明左邊的空白裡，不蓋住字，也不推動版面 */
 .stamp {
+  --tilt: -8deg; /* 蓋歪的角度，動畫最後停在這裡 */
   position: absolute;
   top: 10px;
   left: 8px;
@@ -2181,7 +2182,7 @@ body.is-playing .wrap {
   height: 44px;
   overflow: visible;
   pointer-events: none;
-  transform: rotate(-8deg);
+  transform: rotate(var(--tilt));
   animation: stamp 0.4s backwards;
 }
 
@@ -2198,21 +2199,107 @@ body.is-playing .wrap {
   dominant-baseline: central;
 }
 
+/* 三個字的章（二十連……）字小一點 */
+.stamp.small-text text {
+  font-size: 12.5px;
+}
+
 @keyframes stamp {
   0% {
     opacity: 0;
-    transform: scale(1.7) rotate(-16deg);
+    transform: scale(1.7) rotate(calc(var(--tilt) - 8deg));
     animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
   50% {
     opacity: 1;
-    transform: scale(0.92) rotate(-7deg);
+    transform: scale(0.92) rotate(calc(var(--tilt) + 1deg));
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
   100% {
     opacity: 1;
-    transform: scale(1) rotate(-8deg);
+    transform: scale(1) rotate(var(--tilt));
   }
+}
+
+/* 連續答對的獎勵：章壓下去的那一刻，墨點從章底下往外濺出去，留在紙上 */
+.stamp .drop {
+  fill: var(--shu);
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+  animation: splash 0.32s 0.16s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes splash {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+/* 十連以上和満点：章的外面再擴散一圈框，然後消失 */
+.stamp .ring {
+  fill: none;
+  stroke: var(--shu);
+  stroke-width: 1.5;
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+  opacity: 0;
+  animation: seal-ring 0.5s 0.18s ease-out;
+}
+
+@keyframes seal-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+/* 一輪做完：結果紙右上角的大印，等分數先出來再蓋 */
+.result {
+  position: relative;
+}
+
+.result-stamp {
+  --tilt: -10deg;
+  top: 22px;
+  left: auto;
+  right: 14px;
+  width: 76px;
+  height: 76px;
+  animation-delay: 0.25s;
+}
+
+.result-stamp .drop {
+  animation-delay: 0.41s;
+}
+
+.result-stamp .ring {
+  animation-delay: 0.43s;
+}
+
+/* 八成以上的「よくできました」：老師的橡皮章，朱色的框和字，紙色的底 */
+.result-stamp.praise {
+  --tilt: -6deg;
+  top: 26px;
+  width: 140px;
+  height: 38px;
+}
+
+.stamp.praise rect {
+  fill: none;
+  stroke: var(--shu);
+  stroke-width: 2.4;
+}
+
+.stamp.praise text {
+  fill: var(--shu);
+  font-family: var(--font-kana);
+  font-size: 17px;
+  font-weight: 600;
 }
 
 /* 墨水進場：開始一輪測驗時，墨從按鈕暈開蓋滿畫面再退掉（動畫寫在 ui.js 的 inkWash）。

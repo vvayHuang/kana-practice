@@ -137,7 +137,7 @@ Paper and ink carry the whole interface. Three status colours appear only when a
 ### Secondary
 - **Correction Crimson** (#9c1747): the cross on a wrong option, the wrong-answer message, the often-missed mark on a kana, and the note that says how many selected kana are often missed. A deep red leaning to purple, so it never reads as the seal.
 - **Crimson Wash** (#f6e2ea): fill of the option the learner got wrong.
-- **Seal Vermilion** (#cc3a1e): the 正解 seal stamped on the question sheet after a right answer, nothing else. The owner asked for a traditional red 朱印, and for the wrong-answer red to change to one that does not look like it; the two reds differ in hue (vermilion leans orange) and in lightness.
+- **Seal Vermilion** (#cc3a1e): the seals that reward right answers (正解, the streak seals, and 満点 / よくできました on the result sheet), nothing else. The owner asked for a traditional red 朱印, and for the wrong-answer red to change to one that does not look like it; the two reds differ in hue (vermilion leans orange) and in lightness.
 - **Correct Green** (#1d6b3e) and **Green Wash** (#e3f2e7): the right option, and only the option. The owner asked for status colour on the options and not on the feedback line, which stays paper with an ink border. Mastery marks stay ink.
 - At night: crimson #f58bb4 on #43202f, seal vermilion #ff7f50, green #7fd9a2 on #1d3527.
 
@@ -241,6 +241,10 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 ### Correct stamp
 - A right answer, in every quiz type, stamps a 44px square seal into the top left corner of the question sheet: solid Seal Vermilion with 正 over 解 in paper-coloured WenKai, its edge roughened by an SVG displacement filter (the characters stay sharp), tilted -8°. It sits in the gutter beside the question label, so it never covers text or moves anything.
 - Motion: in 0.4s it drops from 1.7× size, fading in, presses down to 0.92× and settles. Under reduced motion it simply appears. A wrong answer gets no stamp.
+- **Streak seals.** At 3 and 5 right answers in a row, and then every 10 up to 100, the seal reads 三連, 五連, 十連, 二十連 … instead of 正解 (three characters drop to 12.5px). As it lands, ink drops splash out from under it and stay on the paper: 3 drops at 三連, 5 at 五連, 8 from 十連 on. From 十連 a thin vermilion frame also spreads from the seal to 1.45× and fades. The drops only fly right and down, so the paper edge never cuts them and they stay clear of the question label. The "連續答對 N 題" line under the question stays as the text equivalent.
+
+### Result seal
+- When a round ends, the result sheet gets a seal in its top right corner after a 0.25s pause, so the score is read first: a full score gets a 76px 満点 seal (tilted -10°, all 8 ink drops, splashing left this time, and the spreading frame); 80% or more gets よくできました as a teacher's rubber stamp, vermilion outline and Klee One lettering on paper, 140 by 38px, tilted -6°; below 80% gets no seal.
 
 ### Ink entrance
 - Starting a round (開始測驗, 再來一輪, 再練一次答錯的) spreads ink out of the pressed button until it covers the screen, swaps to the first question underneath, then lets the ink fade away while the question soaks in from a 6px blur.
