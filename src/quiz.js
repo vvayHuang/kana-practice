@@ -10,7 +10,7 @@ import { icons, inkWash } from './ui.js';
 import { canListen, listen, onListenChange } from './listen.js';
 import { saidRight } from './said.js';
 
-const MODES = { k2r: '看假名 選拼音', r2k: '看拼音 選假名' };
+const MODES = { k2r: '看假名 選拼音', r2k: '看拼音 選假名', say: '念出來' };
 const WORD_MODES = { read: '單字→拼音', mean: '單字→意思', pick: '意思→單字', say: '念出來' };
 const SENT_MODES = { mix: '混合', order: '排句子', mean: '選意思', listen: '聽句子' };
 const HINTS = { off: '關', on: '開' };
@@ -281,7 +281,8 @@ export function mountQuiz(root, content, opts = {}) {
     }
     const items = selectedItems();
     const qs = items.flatMap((item) => scriptsFor(cfg.script).map((script) => ({ item, script })));
-    return { qs, pool: items, mode: cfg.mode, ready: items.length > 0 };
+    const mode = cfg.mode === 'say' && !canListen() ? 'k2r' : cfg.mode;
+    return { qs, pool: items, mode, ready: items.length > 0 };
   }
 
   // 準備一題：假名、單字是四個選項；句子題由 sentences.js 決定題型，排句子是一組詞塊
@@ -545,12 +546,14 @@ export function mountQuiz(root, content, opts = {}) {
       : '';
     // 這裡聽不到學習者念，就不出「念出來」
     const hearable = canListen();
-    const wordModes = hearable ? WORD_MODES : Object.fromEntries(Object.entries(WORD_MODES).filter(([v]) => v !== 'say'));
+    const kanaMode = cfg.content === 'kana';
+    const sayable = (modes) => (hearable ? modes : Object.fromEntries(Object.entries(modes).filter(([v]) => v !== 'say')));
+    const saying = (wordMode && cfg.wordMode === 'say') || (kanaMode && cfg.mode === 'say');
     const typeSeg = wordMode
-      ? seg('wordMode', wordModes, cfg.wordMode === 'say' && !hearable ? 'read' : cfg.wordMode)
+      ? seg('wordMode', sayable(WORD_MODES), cfg.wordMode === 'say' && !hearable ? 'read' : cfg.wordMode)
       : sentMode
         ? seg('sentMode', SENT_MODES, cfg.sentMode)
-        : seg('mode', MODES, cfg.mode);
+        : seg('mode', sayable(MODES), cfg.mode === 'say' && !hearable ? 'k2r' : cfg.mode);
 
     el.innerHTML = `
       <a class="link-btn back-link" href="${back.href}">${icons.back}${back.text}</a>
@@ -591,8 +594,9 @@ export function mountQuiz(root, content, opts = {}) {
           ${seg('length', lengths, lengthOn)}
         </div>
         ${sentMode && !canSpeak() ? '<p class="range-note">這台裝置沒有日文語音，所以不會出「聽句子」。</p>' : ''}
-        ${wordMode && cfg.wordMode === 'say' && hearable ? '<p class="range-note">念出來：按麥克風念出單字，念對才過關。會用到麥克風和網路。</p>' : ''}
-        ${wordMode && !hearable ? '<p class="range-note">這裡沒辦法聽你念，所以沒有「念出來」。用電腦或手機的 Chrome 打開就可以。</p>' : ''}
+        ${saying && hearable ? `<p class="range-note">念出來：按麥克風念出${noun}，念對才過關。會用到麥克風和網路。</p>` : ''}
+        ${kanaMode && saying && hearable ? '<p class="range-note">只念一個音比較難聽清楚，念不過的話可以念慢一點、拉長一點。</p>' : ''}
+        ${(wordMode || kanaMode) && !hearable ? '<p class="range-note">這裡沒辦法聽你念，所以沒有「念出來」。用電腦或手機的 Chrome 打開就可以。</p>' : ''}
       </section>
       <div class="sheet start-bar">
         <p class="start-sum">${
@@ -692,7 +696,7 @@ export function mountQuiz(root, content, opts = {}) {
       read: { label: '這個單字怎麼念？', cls: 'kana word', main: shown, opt: (o) => o.romaji },
       mean: { label: '這個單字是什麼意思？', cls: 'kana word', main: shown, opt: (o) => o.zh },
       pick: { label: '選出這個意思的單字', cls: 'meaning', main: q.item.zh, opt: (o) => show(o, q.script), ja: true },
-      say: { label: '念出這個單字', cls: 'kana word', main: shown },
+      say: isWord(q.item) ? { label: '念出這個單字', cls: 'kana word', main: shown } : { label: '念出這個假名', cls: 'kana', main: shown },
     }[mode];
     const showsKana = view.cls.startsWith('kana'); // 題目本身就是假名，可以先聽發音
     const chars = [...shown]; // 題目的假名一個字寫一格
@@ -754,7 +758,7 @@ export function mountQuiz(root, content, opts = {}) {
     const note = game.answered
       ? feedbackHTML(q, ok)
       : `<div class="fb-text${miss ? ' bad' : ' say-note'}">
-          <span>${miss ? `聽到${heard}` : SAY_NOTE[game.sayNote] || '看著上面的假名，念出這個單字'}</span>
+          <span>${miss ? `聽到${heard}` : SAY_NOTE[game.sayNote] || `看著上面的假名，念出這個${isWord(q.item) ? '單字' : '音'}`}</span>
           ${miss ? `<small>${SAY_NOTE.miss}</small>` : ''}
         </div>
         <button type="button" class="btn ghost" data-act="say-skip">不會念</button>`;
@@ -1077,7 +1081,7 @@ export function mountQuiz(root, content, opts = {}) {
   });
   // claude.ai 上要等平台回覆才知道能不能聽，知道以後設定畫面要多出（或拿掉）「念出來」
   const offListen = onListenChange(() => {
-    if (screen === 'setup' && cfg.content === 'word') draw();
+    if (screen === 'setup' && (cfg.content === 'word' || cfg.content === 'kana')) draw();
   });
 
   draw();
