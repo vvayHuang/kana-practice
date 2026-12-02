@@ -1,6 +1,6 @@
-/* 一張習字紙：整頁是白紙，墨色書寫，朱紅只用來批改；頁首是一條墨色的帶子。
+/* 一張習字紙：整頁是白紙，墨色書寫，紅色只用來批改；頁首是一條墨色的帶子。
    底（felt）白天就是紙，夜裡是比紙更深的桌面；紙（paper）是內容；帶（band）是頁首；
-   墨（ink）是文字和主要按鈕；朱（shu）只出現在答錯和常答錯。 */
+   墨（ink）是文字和主要按鈕；臙脂紅（miss）只出現在答錯和常答錯；朱（shu）只用在答對蓋的印章。 */
 
 :root {
   --felt: #fbfaf6;
@@ -27,9 +27,10 @@
   --rule: #c9cace;
   --guide: #dddcd6;
 
-  --shu: #c2301a;
-  --shu-soft: #fbe8e3;
-  /* 狀態色：答對用綠、答錯用朱 */
+  --miss: #9c1747;
+  --miss-soft: #f6e2ea;
+  --shu: #cc3a1e;
+  /* 答錯用臙脂紅（偏紫、偏深），答對的印章用朱（偏橘、偏亮），兩種紅一眼就分得出來；答對的選項用綠 */
   --ok: #1d6b3e;
   --ok-soft: #e3f2e7;
 
@@ -66,8 +67,9 @@
     --ink-3: #a0a7b8;
     --rule: #454c60;
     --guide: #353c4e;
-    --shu: #ff8f76;
-    --shu-soft: #40261f;
+    --miss: #f58bb4;
+    --miss-soft: #43202f;
+    --shu: #ff7f50;
     --ok: #7fd9a2;
     --ok-soft: #1d3527;
     --lift: 0 8px 24px rgb(0 0 0 / 0.5);
@@ -95,8 +97,9 @@
   --ink-3: #a0a7b8;
   --rule: #454c60;
   --guide: #353c4e;
-  --shu: #ff8f76;
-  --shu-soft: #40261f;
+  --miss: #f58bb4;
+  --miss-soft: #43202f;
+  --shu: #ff7f50;
   --ok: #7fd9a2;
   --ok-soft: #1d3527;
   --lift: 0 8px 24px rgb(0 0 0 / 0.5);
@@ -692,8 +695,8 @@ button {
   gap: 6px;
 }
 
-/* 熟練度記號：形狀就能分辨，朱色只給常答錯
-   已熟練＝墨點、練習中＝墨圈、常答錯＝朱筆打的叉 */
+/* 熟練度記號：形狀就能分辨，紅色只給常答錯
+   已熟練＝墨點、練習中＝墨圈、常答錯＝紅筆打的叉 */
 .dot,
 .cell::after {
   box-sizing: border-box;
@@ -726,8 +729,8 @@ button {
 .cell.m-weak::after {
   border-radius: 0;
   background:
-    linear-gradient(45deg, transparent 40%, var(--shu) 40% 60%, transparent 60%),
-    linear-gradient(-45deg, transparent 40%, var(--shu) 40% 60%, transparent 60%);
+    linear-gradient(45deg, transparent 40%, var(--miss) 40% 60%, transparent 60%),
+    linear-gradient(-45deg, transparent 40%, var(--miss) 40% 60%, transparent 60%);
 }
 
 .sec-head {
@@ -1412,12 +1415,12 @@ button {
   color: var(--ink-2);
 }
 
-/* 朱筆的提醒：前面有一個朱叉 */
+/* 紅筆的提醒：前面有一個紅叉 */
 .range-note.weak-note {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--shu);
+  color: var(--miss);
   font-weight: 600;
 }
 
@@ -1907,7 +1910,7 @@ body.is-playing .wrap {
   border-radius: var(--r);
 }
 
-/* 檢查後和選項一樣：對了綠框畫圈，錯了朱色打叉 */
+/* 檢查後和選項一樣：對了綠框畫圈，錯了紅色打叉 */
 .s-line.correct {
   border-color: var(--ok);
   background: var(--ok-soft);
@@ -1915,8 +1918,8 @@ body.is-playing .wrap {
 }
 
 .s-line.wrong {
-  border-color: var(--shu);
-  background: var(--shu-soft);
+  border-color: var(--miss);
+  background: var(--miss-soft);
 }
 
 .slot {
@@ -2112,11 +2115,11 @@ body.is-playing .wrap {
   color: var(--ok);
 }
 
-/* 答錯的那一格：朱筆畫叉 */
+/* 答錯的那一格：紅筆畫叉 */
 .opt.wrong {
-  border-color: var(--shu);
-  background: var(--shu-soft);
-  color: var(--shu);
+  border-color: var(--miss);
+  background: var(--miss-soft);
+  color: var(--miss);
 }
 
 /* 沒選到的選項退成虛線框 */
@@ -2143,7 +2146,7 @@ body.is-playing .wrap {
 .strike path,
 .strike circle {
   fill: none;
-  stroke: var(--shu);
+  stroke: var(--miss);
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-dasharray: 60;
@@ -2166,7 +2169,7 @@ body.is-playing .wrap {
 }
 
 /* 答對時在題目紙左上角蓋一個「正解」章：從上面落下、壓一下再定住。
-   章用答對的綠色，放在題目說明左邊的空白裡，不蓋住字，也不推動版面 */
+   章是朱印的顏色，和答錯的臙脂紅不同；放在題目說明左邊的空白裡，不蓋住字，也不推動版面 */
 .stamp {
   position: absolute;
   top: 10px;
@@ -2180,7 +2183,7 @@ body.is-playing .wrap {
 }
 
 .stamp rect {
-  fill: var(--ok);
+  fill: var(--shu);
 }
 
 .stamp text {
@@ -2244,7 +2247,7 @@ body.is-playing .wrap {
 }
 
 .fb-text.bad {
-  color: var(--shu);
+  color: var(--miss);
 }
 
 .fb-text b {

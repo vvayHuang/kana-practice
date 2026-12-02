@@ -41,6 +41,7 @@ Practice adapts to the learner. The quiz records right answers, wrong answers an
 
 - Name: かな練習帳 (a practice notebook).
 - The owner asked for a 習字帖 (calligraphy practice book) look: ink as the main colour, red reserved for correction marks (wrong answers, often-missed kana).
+- The owner asked for a red 朱印 stamped on a right answer, and for the wrong-answer red to become a different red that does not look like the seal: crimson for wrong, vermilion for the seal.
 - The owner chose a white paper page with an ink header band, and asked for the logo and product name to be removed from the header.
 - The owner finds the previous look generic and does not want it kept.
 
@@ -53,7 +54,7 @@ Practice adapts to the learner. The quiz records right answers, wrong answers an
 
 1. The kana is the subject; the interface stays out of its way.
 2. A beginner who cannot read kana must still be able to operate every control.
-3. Marks on the page mean something: red is the teacher's pen, never decoration.
+3. Marks on the page mean something: crimson is the teacher's pen and the vermilion seal is the teacher's stamp, never decoration.
 4. One hand, one thumb, short sessions.
 
 ## Accessibility & Inclusion

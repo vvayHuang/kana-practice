@@ -123,7 +123,7 @@ function makeWordOptions(q, pool) {
   return shuffle([q.item, ...picks]);
 }
 
-// 答錯時朱筆在選項旁邊打的叉，兩筆依序畫出來（畫在右側，不蓋住選項的字）
+// 答錯時紅筆在選項旁邊打的叉，兩筆依序畫出來（畫在右側，不蓋住選項的字）
 const STRIKE = `<svg class="strike" viewBox="0 0 24 24" aria-hidden="true">
   <path d="M5 5 19 19" /><path d="M19 5 5 19" /></svg>`;
 
@@ -131,7 +131,7 @@ const STRIKE = `<svg class="strike" viewBox="0 0 24 24" aria-hidden="true">
 const RING = `<svg class="strike" viewBox="0 0 24 24" aria-hidden="true">
   <circle cx="12" cy="12" r="9" transform="rotate(-90 12 12)" /></svg>`;
 
-// 答對時蓋在題目紙左上角的「正解」印章；濾鏡只讓印章的邊有一點蓋印的粗糙感，字保持清楚
+// 答對時蓋在題目紙左上角的「正解」朱印；濾鏡只讓印章的邊有一點蓋印的粗糙感，字保持清楚
 const STAMP = `<svg class="stamp" viewBox="0 0 48 48" aria-hidden="true">
   <filter id="stamp-rough" x="-10%" y="-10%" width="120%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" />
