@@ -77,6 +77,9 @@ export const NOTES = {
 export const toKatakana = (s) =>
   s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
 
+// 寫小的假名：拗音的ゃゅょ、促音っ、外來語的ァィゥェォ
+export const isSmallKana = (ch) => /^[ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶ]$/.test(ch);
+
 export const display = (item, script) => (script === 'kata' ? toKatakana(item.kana) : item.kana);
 export const keyOf = (item, script) => `${script}:${item.kana}`;
 
