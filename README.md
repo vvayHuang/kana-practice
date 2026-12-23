@@ -42,6 +42,22 @@ npm run dev
 
 打開 http://localhost:5173 就能使用。輸出正式版用 `npm run build`，檔案會在 `dist/`。
 
+## 測試
+
+```bash
+npm test
+```
+
+檢查算法和教材內容，不到一秒：熟練度、複習日、備份合併、念出來和描字的判斷，還有單字、例句、排法、情境題有沒有漏寫或寫錯格式。**改了教材內容之後跑一次**，寫錯的地方會直接列出來。
+
+```bash
+npm run test:ui
+```
+
+打包後用瀏覽器實際操作：每種題型、到期複習、描字、備份還原、雲端同步（用假的），以及小螢幕放不放得下，大約 20 秒。第一次要先裝測試用的瀏覽器：`npx playwright install chromium`。
+
+推送到 GitHub 時會自動跑這兩組（`.github/workflows/test.yml`）；推送到 `main` 時，測試沒過就不會發佈。測不到的有：實際的發音好不好聽、真人的語音辨識和手寫、iPhone 的 Safari（測試用的是 Chromium），還有日文自不自然。
+
 ## 新增或修改情境題
 
 情境題寫在 `src/scenes.js` 最上面的文字裡，一行一項，開頭的符號表示這一行是什麼：
@@ -79,7 +95,7 @@ npm run dev
 
 ## 發佈到 GitHub Pages
 
-推送到 `main` 後，`.github/workflows/deploy-pages.yml` 會自動打包（`npm run build:pages`）並更新線上版。
+推送到 `main` 後，`.github/workflows/deploy-pages.yml` 會自動測試、打包（`npm run build:pages`）並更新線上版。
 
 第一次使用前，要到 repo 的 **Settings → Pages**，把 **Source** 選成 **GitHub Actions**。
 
@@ -113,6 +129,8 @@ npm run dev
 - `src/speech.js`：發音
 - `src/listen.js`：聽學習者念（「念出來」用），claude.ai 上用平台的語音輸入，其他地方用瀏覽器的語音辨識
 - `src/said.js`：判斷念得對不對（單字比對字典的漢字和同音字；假名比對一張常見同音漢字表）
+- `tests/unit/`：算法和教材內容的測試
+- `tests/browser/`：用瀏覽器操作的測試（設定在 `playwright.config.js`）
 
 ## 發佈 Claude 版
 

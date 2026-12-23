@@ -1,4 +1,4 @@
-# 推送到 main 時，自動打包並發佈到 GitHub Pages
+# 推送到 main 時，自動測試、打包並發佈到 GitHub Pages
 name: Deploy to GitHub Pages
 
 on:
@@ -16,7 +16,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
