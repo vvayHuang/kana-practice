@@ -186,7 +186,7 @@ test('每一頁的日文都標成日文，按鈕都有名字', async ({ open }) 
         if (!b.closest('[hidden]') && !b.ariaLabel && !b.textContent.trim()) bad.push(b.outerHTML);
       return bad;
     });
-  for (const hash of ['kana', 'words', 'sentences', 'scenes/station', 'kana/quiz', 'words/quiz', 'sentences/quiz', 'scenes/quiz', 'kana/write/ふ']) {
+  for (const hash of ['kana', 'words', 'sentences', 'scenes/station', 'kana/quiz', 'words/quiz', 'sentences/quiz', 'scenes/quiz', 'kana/write/ふ', 'kana/print']) {
     await page.evaluate((h) => (location.hash = h), hash);
     await expect(page.locator('h1')).toHaveCount(1);
     const rows = page.locator('.w-row');

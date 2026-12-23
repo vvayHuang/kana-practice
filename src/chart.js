@@ -146,6 +146,7 @@ export function renderChart(root) {
         <span><i class="dot learning"></i>練習中（含答對但較慢）</span>
         <span><i class="dot weak"></i>常答錯</span>
       </div>
+      <a class="link-btn print-link" href="#kana/print">${icons.print} 列印習字帖</a>
       ${sectionHTML(SECTIONS[0])}
       </section>
       ${SECTIONS.slice(1)

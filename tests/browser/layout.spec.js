@@ -5,7 +5,7 @@ import { WORDS } from '../../src/words.js';
 import { expect, practised, saved, test } from './helpers.js';
 
 const PAGES = [
-  '#kana', '#kana/beats', '#kana/quiz', `#kana/write/${encodeURIComponent('きゃ')}`,
+  '#kana', '#kana/beats', '#kana/print', '#kana/quiz', `#kana/write/${encodeURIComponent('きゃ')}`,
   '#words', '#words/quiz', '#sentences', '#sentences/quiz', '#scenes/greet', '#scenes/quiz',
 ];
 

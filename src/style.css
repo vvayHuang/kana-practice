@@ -1320,6 +1320,224 @@ button {
   flex: 1;
 }
 
+/* ---------- 列印習字帖 ---------- */
+
+/* 五十音表上的入口：和上面的記號說明隔開一點，左邊對齊 */
+.print-link {
+  margin: 4px 0 0 -8px;
+}
+
+.legend + .print-link + .sec-head {
+  margin-top: 16px;
+}
+
+/* 選字的表格：格子矮一點，整個清音在手機上不用捲太久。選到的塗墨 */
+.pr .grid {
+  grid-template-columns: 44px repeat(5, minmax(0, 1fr));
+}
+
+.pr .grid.cols-3 {
+  grid-template-columns: 44px repeat(3, minmax(0, 1fr));
+}
+
+.pr .cell {
+  aspect-ratio: auto;
+  height: 50px;
+  padding-bottom: 14px;
+}
+
+.pr .cell .k {
+  font-size: 23px;
+}
+
+.pr .cell .r {
+  bottom: 4px;
+  font-size: 12px;
+}
+
+.pr .row-h {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.pr .cell[aria-pressed='true'],
+.pr .row-h[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pr .cell[aria-pressed='true'] .r {
+  color: var(--paper);
+  opacity: 0.82;
+}
+
+/* 塗了墨之後，熟練度記號反白才看得到 */
+.pr .cell.m-good[aria-pressed='true']::after {
+  background: var(--paper);
+}
+
+.pr .cell.m-learning[aria-pressed='true']::after {
+  border-color: var(--paper);
+}
+
+.pr .cell.m-weak[aria-pressed='true']::after {
+  --miss: var(--miss-soft);
+}
+
+.pr .row-h:focus-visible {
+  outline-offset: -3px;
+  z-index: 1;
+}
+
+.pr .cell[aria-pressed='true']:focus-visible,
+.pr .row-h[aria-pressed='true']:focus-visible {
+  outline-color: var(--paper);
+}
+
+@media (hover: hover) {
+  .pr .cell[aria-pressed='true']:hover {
+    background: var(--ink);
+  }
+
+  .pr .row-h[aria-pressed='false']:hover {
+    background: var(--paper-2);
+  }
+}
+
+.pr .quick {
+  flex-wrap: wrap;
+}
+
+.pr .quick .dot {
+  margin-right: 3px;
+}
+
+.pr-pick .hint {
+  margin: 0 0 10px;
+}
+
+/* 濁音、拗音：點標題打開 */
+.pr-more {
+  margin-top: 8px;
+}
+
+.pr-more summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: 14px;
+  color: var(--ink-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.pr-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.pr-more summary b {
+  font-family: var(--font-brush);
+  font-size: 17px;
+  color: var(--ink);
+}
+
+/* 右邊的箭頭，打開時轉向上 */
+.pr-more summary::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin: -5px 6px 0 auto;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.pr-more[open] summary::after {
+  margin-top: 5px;
+  transform: rotate(225deg);
+}
+
+/* 印出來的紙：夜裡也是白的，因為印出來就是白紙 */
+.pr-pages {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.pr-page {
+  border: 1px solid var(--rule);
+  background: #fff;
+}
+
+.pr-page svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pr-empty {
+  margin: 0;
+  padding: 40px 16px;
+  border: 1px dashed var(--ink-3);
+  font-size: 14px;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+.pr-bar {
+  gap: 8px;
+}
+
+.pr-bar .btn {
+  padding: 0 16px;
+}
+
+.pr-bar .start-sum b {
+  white-space: nowrap;
+}
+
+/* 很窄的手機：拿掉印表機的圖示，左邊的字才放得下 */
+@media (max-width: 350px) {
+  .pr-bar .btn svg {
+    display: none;
+  }
+}
+
+/* 真的列印時只留下紙，一張印一頁 */
+@media print {
+  body:has(.pr) {
+    background: #fff;
+  }
+
+  body:has(.pr)::before,
+  body:has(.pr) :is(.top, .toast, .vh, .tab-bar, .back-link, .pr-pick, .pr-fields, .pr-view > :not(.pr-pages)) {
+    display: none !important;
+  }
+
+  body:has(.pr) :is(.wrap, .pr, .pr-view, .pr-pages) {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pr-page {
+    border: 0;
+    break-inside: avoid;
+  }
+
+  .pr-page + .pr-page {
+    break-before: page;
+  }
+}
+
 /* 點假名後浮上來的對照紙條 */
 .detail {
   position: fixed;
@@ -3152,6 +3370,19 @@ body.is-playing .wrap {
 
   .chart > .sheet.main {
     grid-row: span 2;
+  }
+
+  /* 列印習字帖：選字在左；格子的設定和印出來的樣子在右，改了馬上看得到 */
+  .pr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 var(--col-gap);
+    align-items: start;
+  }
+
+  .pr > .back-link {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 
   /* 測驗設定：範圍在左，其他設定和開始按鈕在右 */

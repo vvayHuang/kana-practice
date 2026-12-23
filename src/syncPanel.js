@@ -1,7 +1,8 @@
 // 頁首右上的「練習紀錄」按鈕：紀錄存在哪裡、備份和還原，以及離線使用。
 // 在 claude.ai 上打開時是雲按鈕，顯示同步狀態，點開後列出雲端上每一份紀錄是哪台裝置、最後什麼時候練習。
 import { getSyncInfo, onSyncChange } from './sync.js';
-import { canDownload, downloadBackup, onDownloadReady, readBackup } from './backup.js';
+import { downloadBackup, readBackup } from './backup.js';
+import { canDownload, onDownloadReady } from './files.js';
 import { getOfflineInfo, install, onOfflineChange } from './offline.js';
 import { getPref, hasStats, mergeBackup } from './store.js';
 import { icons } from './ui.js';

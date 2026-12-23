@@ -3,32 +3,15 @@
 // 範本是用筆順資料的線畫的，不是字型，這樣描的和判斷的是同一個形狀。
 // 描字不算進熟練度：熟練度看的是認不認得，照著範本描不代表認得。
 
-import { ALL, BY_KANA, NOTES, display, isSmallKana } from './kana.js';
+import { ALL, BY_KANA, NOTES, display } from './kana.js';
+import { SIZE, strokesOf } from './glyph.js';
 import { getPref, setPref } from './store.js';
-import { STROKES } from './strokes.js';
-import { pointsOf, judge } from './trace.js';
+import { judge } from './trace.js';
 import { praiseStamp } from './stamp.js';
 import { say } from './speech.js';
 import { announce, asJa, icons, markJa } from './ui.js';
 
-const SIZE = 109; // 一格的大小，和筆順資料一樣
 const HELP_AFTER = 2; // 自己寫的時候，同一筆錯這麼多次就標出這一筆怎麼寫
-
-// 一個字的所有筆畫；拗音是兩格，小的ゃゅょ靠在格子左下（和稿紙的寫法一樣）
-function strokesOf(text) {
-  return [...text].flatMap((ch, i) => {
-    let list = STROKES[ch].map((d) => ({ d, pts: pointsOf(d) }));
-    if (!i) return list;
-    const all = list.flatMap((s) => s.pts);
-    const dx = SIZE * i + (isSmallKana(ch) ? 14 - Math.min(...all.map((p) => p[0])) : 0);
-    const dy = isSmallKana(ch) ? 96 - Math.max(...all.map((p) => p[1])) : 0;
-    list = list.map(({ d }) => {
-      const moved = d.replace(/^M([\d.]+),([\d.]+)/, (_, x, y) => `M${(+x + dx).toFixed(1)},${(+y + dy).toFixed(1)}`);
-      return { d: moved, pts: pointsOf(moved) };
-    });
-    return list;
-  });
-}
 
 // 寫的點連成平滑的線
 function inkPath(pts) {

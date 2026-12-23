@@ -250,6 +250,11 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 - 看筆順 hides the learner's ink and draws the strokes one after another with their numbers in small sans; touching the cell stops it. Under reduced motion all strokes and numbers appear at once.
 - The kana slip on the chart leads here with a full-width outline button, 練習寫, under its other contents.
 
+### Print page and practice sheets
+- Reached from a link with a printer icon under the chart's legend. The picker is the chart's ruled table with 50px cells and a 44px first column whose row names are buttons; picked cells and rows are ink-filled and their mastery mark turns to paper. 濁音 and 拗音 are folded until something in them is picked. Settings are three segments (格子, 行數, 淺色字), then the pages. From 1000px the picker is on the left, settings and pages on the right.
+- The floating bar shows how many kana and A4 pages, with 存 PDF as an outline button and 列印 as the primary one.
+- The sheet itself is real paper: always white with black and grey, also at night, so it matches a mono printer. Kana on it are drawn from the stroke data like the writing cell's model, romaji and numbers in Helvetica. Each kana gets a strip (romaji, then the strokes one by one with the newest in ink), then its rows: a model with stroke numbers, pale kana, empty cells. Space left at the bottom is filled with empty cells.
+
 ### Beats (促音・長音)
 - The last section of the chart, full width; from 1000px its two lessons sit side by side. Each lesson has the mark in 52px practice cells (small kana sit at the lower left, as on manuscript paper) beside a WenKai 700 title at 17px, then the explanation at 15px, then a ruled two-column table in a 1.5px ink frame: the word without the beat on the left, with it on the right, in Klee One at 22px over its romaji and meaning. Tapping a word plays it.
 - In a dictionary entry the beats are written in Klee One at 20px with ・ between them, over a 14px line that counts them. Words without っ or ー do not show it.

@@ -2,6 +2,7 @@ import './style.css';
 import { renderChart } from './chart.js';
 import { mountQuiz } from './quiz.js';
 import { renderWrite } from './write.js';
+import { renderPrint } from './print.js';
 import { renderWordbook } from './wordbook.js';
 import { renderSentencebook } from './sentencebook.js';
 import { renderScene } from './scenebook.js';
@@ -83,6 +84,7 @@ initOffline();
 //   #kana 五十音表 → #kana/quiz 練習假名
 //   #kana/beats 五十音表，捲到最下面的促音・長音
 //   #kana/write/あ 描字：一筆一筆寫這個假名
+//   #kana/print 列印習字帖
 //   #words 單字本 → #words/quiz 練習單字
 //   #sentences 情境題的卡片和單字的例句 → #sentences/quiz 練習例句、#scenes/quiz 練習情境題
 //   #kana/review、#words/review、#sentences/review、#scenes/review 今天該複習的題目
@@ -91,6 +93,7 @@ initOffline();
 const ROUTES = {
   kana: ['五十音表', (v) => renderChart(v)],
   'kana/beats': ['五十音表', (v) => renderChart(v)],
+  'kana/print': ['列印習字帖', (v) => renderPrint(v)],
   'kana/quiz': ['練習假名', (v) => mountQuiz(v, 'kana')],
   words: ['單字', (v) => renderWordbook(v)],
   'words/quiz': ['練習單字', (v) => mountQuiz(v, 'word')],
