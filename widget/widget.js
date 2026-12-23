@@ -156,7 +156,7 @@ const strokes = (ch, x0, y0, k) => {
   return d;
 };
 const cell = (k, S) => {
-  const [a, b] = show(k), d = b ? [...strokes(a, 0, 18, 0.64), ...strokes(b, 57, 40, 0.42)] : strokes(a, 0, 0, 1), dash = { stroke: GUIDE, lineWidth: 1, dash: [3, 4], width: S, height: S };
+  const [a, b] = show(k), d = b ? [...strokes(a, 0, 18, 0.64), ...strokes(b, 54, 40, 0.42)] : strokes(a, 0, 0, 1), dash = { stroke: GUIDE, lineWidth: 1, dash: [3, 4], width: S, height: S };
   return ZStack({ width: S, height: S },
     RoundedRectangle({ radius: "concentric", fill: SHEET, width: S, height: S }), Path({ d: [["M", 0.5, 0.03], ["L", 0.5, 0.97], ["M", 0.03, 0.5], ["L", 0.97, 0.5]], ...dash }),
     RoundedRectangle({ radius: "concentric", stroke: INKED, lineWidth: 1.5, width: S, height: S }),
@@ -166,18 +166,23 @@ const cell = (k, S) => {
 // ---------- 答題區 ----------
 const today = ctx => ctx.state.days[dayOf(ctx.now, ctx.timeZone)] ?? 0, left = ctx => settingsOf(ctx).dailyGoal - today(ctx);
 const keys = (ctx, k, n, cols, w, h) => { const list = choices(k, ctx.state.turn, n), rows = []; while (list.length) rows.push(list.splice(0, cols)); return VStack({ spacing: 8 }, rows.map(r => HStack({ spacing: 8 }, r.map(p => Button({ action: "answer", args: { k, p } }, t(p, 17, "semibold", { width: w, height: h, background: WELL, cornerRadius: 8 })))))); };
+// 連回成品：claude.ai 上的かな練習帳（那一版的紀錄會存到帳號）
+const APP = "https://claude.ai/artifact/4UucBvCiPHMEQynrCNmoaR", quiet = { border: { color: { color: INKED, opacity: 0.25 }, width: 1 }, cornerRadius: 8 };
+const book = (size = 32) => Link(APP, Icon("book-open", { font: 17, color: INKED, width: size, height: size, label: "打開かな練習帳", ...quiet }));
+// 提醒：晚上 8 點以後還沒達標，或是隔了 2 天以上沒練
+const late = ctx => left(ctx) > 0 && new Date(ctx.now).getHours() >= 20;
+const nudge = ctx => { const days = Object.keys(ctx.state.days).map(Number), gap = days.length ? dayOf(ctx.now, ctx.timeZone) - Math.max(...days) : 0; return left(ctx) <= 0 ? null : gap >= 2 ? gap + " 天沒練了" : !late(ctx) ? null : today(ctx) ? "還剩 " + left(ctx) + " 題" : "今天還沒練"; };
+const bell = () => Icon("bell", { font: 17, style: "fill", color: INKED, label: "該練習了" });
 const next = (w, h = 40) => Button({ action: "next" }, t("下一題", 15, "semibold", { color: GROUND, width: w, height: h, background: INKED, cornerRadius: 8 }));
 const verdict = ok => (ok ? t("正", 17, "bold", { color: "#FFFFFF", width: 28, height: 28, background: SEAL, cornerRadius: 4, label: "答對了" }) : Icon("x", { font: 17, style: "bold", color: RED, width: 28, height: 28, border: { color: RED, width: 2 }, cornerRadius: 4, label: "答錯了" }));
-const said = ctx => (left(ctx) > 0 ? "今天還剩 " + left(ctx) + " 題" : "今天練了 " + today(ctx) + " 題");
+const said = ctx => (left(ctx) > 0 ? "今天還剩 " + left(ctx) + " 題" : "今天達標 " + today(ctx) + " 題");
 // 中、大、特大：左邊習字格，右邊選項
 const side = (ctx, k, W, S) => {
-  const { last } = ctx.state, w = W - S - 16;
+  const { last } = ctx.state, w = W - S - 16, done = left(ctx) <= 0, call = nudge(ctx), tone = { color: done ? P(SEAL, "#FF7F50") : GRAY, ...LEFT, contentTransition: "numericText" };
   return HStack({ spacing: 16, height: S }, cell(k, S), VStack({ align: "leading", spacing: 8, width: w, height: S },
-    HStack({ spacing: 8, height: 22, width: w, padding: { top: 4 } }, t(said(ctx), 15, "regular", { color: GRAY, ...LEFT, contentTransition: "numericText" }), left(ctx) > 0 ? null : t("達標", 15, "semibold", { color: P(SEAL, "#FF7F50"), fixedSize: true, padding: { trailing: 4 } })),
-    last ? VStack({ align: "leading", spacing: 8, height: S - 30, width: w },
-      VStack({ align: "leading", spacing: 0, height: S - 78, width: w },
-        HStack({ spacing: 8, height: 34, width: w }, verdict(last.ok), t(romaji(k), 28, "bold", LEFT), last.ok ? null : t("不是 " + last.p, 15, "semibold", { color: RED, fixedSize: true, padding: { trailing: 4 } })),
-        t(wordOf(k), 15, "regular", { color: GRAY, height: 18, ...LEFT })), next(w)) : keys(ctx, k, 4, 2, (w - 8) / 2, (S - 38) / 2)));
+    HStack({ spacing: 8, height: 32, width: w }, last ? [verdict(last.ok), t(romaji(k), 28, "bold", LEFT)] : call ? HStack({ spacing: 6, ...LEFT }, bell(), t(call, 15, "bold")) : t(said(ctx), 15, "regular", tone), book()),
+    last ? [VStack({ align: "leading", spacing: 6, height: S - 88, width: w }, t(wordOf(k), 15, "regular", { color: GRAY, height: 18, ...LEFT }),
+      HStack({ spacing: 8, height: 18, width: w }, t((done ? "達標 " + today(ctx) : "還剩 " + left(ctx)) + " 題", 15, "regular", tone), last.ok ? null : t("不是 " + last.p, 15, "semibold", { color: RED, fixedSize: true, padding: { trailing: 4 } }))), next(w)] : keys(ctx, k, 4, 2, (w - 8) / 2, (S - 48) / 2)));
 };
 
 // ---------- 五十音表和紀錄 ----------
@@ -216,18 +221,19 @@ widget = {
     },
     next(ctx) { const s = ctx.state; if (!s.last) return; s.before = s.last.k; s.last = null; s.turn++; },
   },
+  relevantNow: ctx => late(ctx),   // 晚上還沒達標時，請 iOS 把小工具排到智慧型疊放的最上面
   render(ctx) {
     const f = ctx.family, k = question(ctx), { last } = ctx.state, W = ctx.width - 32, H = ctx.height - 32, root = { containerBackground: { linear: [GROUND, GROUND] }, tint: INKED, color: INKED, ...FULL };
     if (f === "small") {
       const S = H - 48, w = W - S - 12, mid = { width: w, textAlign: "center" };
       return VStack({ ...root, spacing: 8 }, HStack({ spacing: 8, height: S, ...LEFT }, cell(k, S), VStack({ spacing: 6, width: w },
-        last ? verdict(last.ok) : t(left(ctx) > 0 ? "還剩" : "今天", 15, "regular", { color: GRAY }), last ? t(romaji(k), 15, "bold", { ...mid, minScale: 0.8 }) : t(left(ctx) > 0 ? left(ctx) : today(ctx), 20, "bold", { ...mid, minScale: 0.6, contentTransition: "numericText" }), last ? null : t("題", 15, "regular", { color: GRAY }))),
-        last ? next(W) : keys(ctx, k, 3, 3, (W - 16) / 3, 40));
+        last ? verdict(last.ok) : nudge(ctx) ? bell() : t(left(ctx) > 0 ? "還剩" : "今天", 15, "regular", { color: GRAY }), last ? t(romaji(k), 15, "bold", { ...mid, minScale: 0.8 }) : t(left(ctx) > 0 ? left(ctx) : today(ctx), 20, "bold", { ...mid, minScale: 0.6, contentTransition: "numericText" }), last ? null : t("題", 15, "regular", { color: GRAY }))),
+        last ? HStack({ spacing: 8 }, next(W - 48), book(40)) : keys(ctx, k, 3, 3, (W - 16) / 3, 40));
     }
     if (f === "extraWide") {
       const C = (W - 32) / 2, S = H - 120, w = C - S - 16;
-      return HStack({ ...root, spacing: 32 }, VStack({ spacing: 16, width: C }, HStack({ spacing: 16, height: S }, cell(k, S), VStack({ align: "leading", spacing: 6, width: w },
-        last ? [verdict(last.ok), t(romaji(k), 34, "bold"), t("不是 " + last.p, 15, "semibold", { color: RED, hidden: last.ok })] : [t(left(ctx) > 0 ? "今天還剩" : "今天練了", 15, "regular", { color: GRAY }), t((left(ctx) > 0 ? left(ctx) : today(ctx)) + " 題", 28, "bold", { minScale: 0.7, contentTransition: "numericText" })])),
+      return HStack({ ...root, spacing: 32 }, VStack({ spacing: 16, width: C }, HStack({ spacing: 16, height: S }, cell(k, S), VStack({ align: "leading", spacing: 8, width: w, height: S }, VStack({ align: "leading", spacing: 6, width: w, height: S - 40, frameAlign: "leading" },
+        last ? [verdict(last.ok), t(romaji(k), 34, "bold"), t("不是 " + last.p, 15, "semibold", { color: RED, hidden: last.ok })] : [nudge(ctx) ? HStack({ spacing: 6 }, bell(), t("該練習了", 15, "bold")) : t(left(ctx) > 0 ? "今天還剩" : "今天達標", 15, "regular", { color: GRAY }), t((left(ctx) > 0 ? left(ctx) : today(ctx)) + " 題", 28, "bold", { minScale: 0.7, contentTransition: "numericText" })]), book())),
         last ? VStack({ align: "leading", spacing: 8, height: 104, width: C }, t(wordOf(k), 20, "regular", { color: GRAY, height: 56, ...LEFT, padding: { leading: 4 } }), next(C)) : keys(ctx, k, 4, 2, (C - 8) / 2, 48)),
         VStack({ align: "leading", spacing: 16, width: C }, fifty(ctx, k, C, 27.6), week(ctx, C, H - 230)));
     }
@@ -240,7 +246,7 @@ widget = {
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
     circular: ctx => Gauge({ value: Math.min(today(ctx), settingsOf(ctx).dailyGoal), max: settingsOf(ctx).dailyGoal, valueLabel: String(today(ctx)), label: "假名", style: "circularCapacity" }),
-    rectangular: ctx => { const k = peek(ctx); return VStack({ align: "leading", spacing: 0, ...LEFT }, Text(show(k) + "  " + romaji(k), { font: 15, weight: "semibold", lineLimit: 1 }), Text(wordOf(k) || "假名", { font: 15, lineLimit: 1 }), Text(said(ctx), { font: 15, lineLimit: 1, color: "secondary" })); },
-    inline: ctx => { const k = peek(ctx); return Text("假名 " + show(k) + " 念 " + romaji(k)); },
+    rectangular: ctx => { const k = peek(ctx), call = nudge(ctx); return call ? VStack({ align: "leading", spacing: 2, ...LEFT }, Text("該練假名了", { font: 15, weight: "semibold", lineLimit: 1 }), Text(call, { font: 15, lineLimit: 1 }), Progress({ value: today(ctx), total: settingsOf(ctx).dailyGoal })) : VStack({ align: "leading", spacing: 0, ...LEFT }, Text(show(k) + "  " + romaji(k), { font: 15, weight: "semibold", lineLimit: 1 }), Text(wordOf(k) || "假名", { font: 15, lineLimit: 1 }), Text(said(ctx), { font: 15, lineLimit: 1, color: "secondary" })); },
+    inline: ctx => { const k = peek(ctx), call = nudge(ctx); return Text(call ? "假名 " + call : "假名 " + show(k) + " 念 " + romaji(k)); },
   },
 };

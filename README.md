@@ -168,6 +168,8 @@ npm run build:artifact
 
 - `widget/widget.js`：小工具本身。看假名選拼音，馬上顯示對錯和例字；中型以上有四個選項，大型以上多一張五十音表。
 - `widget/widget.json`：名稱和說明。
+- 書本按鈕連到 claude.ai 上的かな練習帳（網址是 `widget.js` 的 `APP`）。
+- 提醒：晚上 8 點以後還沒達標，或隔了 2 天以上沒練，會換成鈴鐺和提醒的字，鎖定畫面也是（`late` 和 `nudge`）。小工具不能跳通知。
 
 小工具讀不到網站的紀錄，它自己記每個假名最近 5 次的對錯。熟練度和選項的挑法照網站的 `store.js` 和 `kana.js` 簡化，筆順取自 `src/strokes.js`，例字大多取自 `src/words.js`；網站改了這些，小工具不會自動跟著改。
 
