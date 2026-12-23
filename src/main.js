@@ -13,13 +13,14 @@ import { initSync } from './sync.js';
 import { initOffline } from './offline.js';
 import { mountSyncButton } from './syncPanel.js';
 import { dueCount } from './review.js';
-import { icons, inkWash, toast } from './ui.js';
+import { announce, icons, inkWash, toast } from './ui.js';
 
+document.documentElement.lang ||= 'zh-Hant'; // claude.ai 上的外框沒有寫，報讀才知道用中文念
 const app = document.getElementById('app');
 app.innerHTML = `
   <header class="top">
     <div class="top-inner">
-      <h1 class="vh" lang="ja">かな練習帳</h1>
+      <span class="vh" lang="ja">かな練習帳</span>
       <nav class="tabs" aria-label="主要功能">
         <div class="tabs-inner">
           <a href="#kana" data-route="kana">假名<span class="tab-due"></span></a>
@@ -46,6 +47,7 @@ app.innerHTML = `
   </header>
   <main id="view" class="wrap"></main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="vh" id="live" aria-live="polite" aria-atomic="true"></div>
 `;
 
 // 自動發音開關
@@ -85,19 +87,20 @@ initOffline();
 //   #sentences 情境題的卡片和單字的例句 → #sentences/quiz 練習例句、#scenes/quiz 練習情境題
 //   #kana/review、#words/review、#sentences/review、#scenes/review 今天該複習的題目
 //   #scenes/greet 一個情境的題目 → #scenes/greet/quiz 練習這個情境（都算在句子分頁）
+// 每一項是 [標題, 畫面]。標題畫面上看不到，是給螢幕報讀聽的：換頁時念出來，才知道到了哪裡
 const ROUTES = {
-  kana: (v) => renderChart(v),
-  'kana/beats': (v) => renderChart(v),
-  'kana/quiz': (v) => mountQuiz(v, 'kana'),
-  words: (v) => renderWordbook(v),
-  'words/quiz': (v) => mountQuiz(v, 'word'),
-  sentences: (v) => renderSentencebook(v),
-  'sentences/quiz': (v) => mountQuiz(v, 'sentence'),
-  'scenes/quiz': (v) => mountQuiz(v, 'scene'),
-  'kana/review': (v) => mountReview(v, 'kana', '#kana'),
-  'words/review': (v) => mountReview(v, 'word', '#words'),
-  'sentences/review': (v) => mountReview(v, 'sentence', '#sentences'),
-  'scenes/review': (v) => mountReview(v, 'scene', '#sentences'),
+  kana: ['五十音表', (v) => renderChart(v)],
+  'kana/beats': ['五十音表', (v) => renderChart(v)],
+  'kana/quiz': ['練習假名', (v) => mountQuiz(v, 'kana')],
+  words: ['單字', (v) => renderWordbook(v)],
+  'words/quiz': ['練習單字', (v) => mountQuiz(v, 'word')],
+  sentences: ['句子', (v) => renderSentencebook(v)],
+  'sentences/quiz': ['練習例句', (v) => mountQuiz(v, 'sentence')],
+  'scenes/quiz': ['練習情境題', (v) => mountQuiz(v, 'scene')],
+  'kana/review': ['複習假名', (v) => mountReview(v, 'kana', '#kana')],
+  'words/review': ['複習單字', (v) => mountReview(v, 'word', '#words')],
+  'sentences/review': ['複習例句', (v) => mountReview(v, 'sentence', '#sentences')],
+  'scenes/review': ['複習情境題', (v) => mountReview(v, 'scene', '#sentences')],
 };
 
 // 沒有該複習的（例如做完後重新整理），就回到分頁
@@ -110,30 +113,33 @@ function mountReview(v, content, home) {
 // 一個情境的網址：#scenes/代號，後面加 /quiz 是練習
 function sceneRoute(h) {
   const m = h.match(/^scenes\/([a-z]+)(\/quiz)?$/);
-  if (!m || !SCENE_BY_ID[m[1]]) return null;
-  return m[2] ? (v) => mountQuiz(v, 'scene', { scene: m[1] }) : (v) => renderScene(v, m[1]);
+  const scene = SCENE_BY_ID[m?.[1]];
+  if (!scene) return null;
+  return m[2]
+    ? [`練習情境題：${scene.name}`, (v) => mountQuiz(v, 'scene', { scene: scene.id })]
+    : [`情境題：${scene.name}`, (v) => renderScene(v, scene.id)];
 }
 
 // 描字的網址：#kana/write/假名（一律用平假名；寫平假名還是片假名看五十音表選的）
 function writeRoute(h) {
   try {
     const kana = decodeURIComponent(h.match(/^kana\/write\/(.+)$/)[1]);
-    return BY_KANA[kana] ? [`kana/write/${encodeURIComponent(kana)}`, (v) => renderWrite(v, kana)] : null;
+    return BY_KANA[kana] ? [`kana/write/${encodeURIComponent(kana)}`, '寫假名', (v) => renderWrite(v, kana)] : null;
   } catch {
     return null; // 不是描字的網址
   }
 }
 
-// 回傳 [網址名稱, 畫面]。舊網址：#chart 是五十音表；#quiz 是以前的測驗頁，看上次練的是假名還是單字
+// 回傳 [網址名稱, 標題, 畫面]。舊網址：#chart 是五十音表；#quiz 是以前的測驗頁，看上次練的是假名還是單字
 function resolve(hash) {
   const h = hash.replace(/^#/, '');
-  if (Object.hasOwn(ROUTES, h)) return [h, ROUTES[h]];
+  if (Object.hasOwn(ROUTES, h)) return [h, ...ROUTES[h]];
   const scene = sceneRoute(h);
-  if (scene) return [h, scene];
+  if (scene) return [h, ...scene];
   const write = writeRoute(h);
   if (write) return write;
   const name = h === 'quiz' ? (getPref('quizContent', 'kana') === 'word' ? 'words/quiz' : 'kana/quiz') : 'kana';
-  return [name, ROUTES[name]];
+  return [name, ...ROUTES[name]];
 }
 
 // 分頁名稱旁邊標出今天該複習幾題，不用一頁一頁點開看
@@ -151,9 +157,10 @@ onStatsChange(paintDue);
 
 const view = document.getElementById('view');
 let cleanup = null;
+let first = true; // 剛打開網頁時，讓報讀軟體自己從頭念
 
 function route() {
-  const [name, mount] = resolve(location.hash);
+  const [name, title, mount] = resolve(location.hash);
   if (location.hash !== `#${name}`) {
     try {
       history.replaceState(null, '', `#${name}`);
@@ -167,11 +174,18 @@ function route() {
     else a.removeAttribute('aria-current');
   });
   cleanup?.();
-  view.innerHTML = '';
+  view.innerHTML = `<h1 class="vh page-title" tabindex="-1">${title}</h1>`;
+  announce('');
   cleanup = mount(view);
   window.scrollTo(0, 0);
   if (name === 'kana/beats') document.getElementById('beats').scrollIntoView();
   paintDue();
+  // 按的如果是頁面裡的連結，換頁後就不在了，焦點放到新的標題。
+  // 焦點還在頁首的分頁上就不動，只念出標題；直接開始作答的頁面（複習）已經放在題目上了
+  const heading = name === 'kana/beats' ? '#beats h2' : '.page-title';
+  if (first) first = false;
+  else if (document.activeElement === document.body) view.querySelector(heading).focus({ preventScroll: true });
+  else if (!view.contains(document.activeElement)) announce(title);
 }
 
 // 開始複習的按鈕是連結，換頁前先讓墨從按鈕暈開

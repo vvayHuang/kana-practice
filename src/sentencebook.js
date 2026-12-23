@@ -7,7 +7,7 @@ import { SENTENCES, sentencesIn, sentenceKey } from './sentences.js';
 import { markWord } from './entry.js';
 import { renderBook } from './book.js';
 import { sceneCardsHTML } from './scenebook.js';
-import { icons } from './ui.js';
+import { icons, markJa } from './ui.js';
 
 export function renderSentencebook(root) {
   return renderBook(root, {
@@ -28,7 +28,7 @@ export function renderSentencebook(root) {
             <span class="muted">${items.length} 句</span>
           </div>
           <p class="w-range">每個單字都附一句例句。這裡列出單字本裡的單字（範圍：<b>${
-            rangeLabel(groups) || '已選範圍'
+            markJa(rangeLabel(groups) || '已選範圍')
           }</b>）的例句${outside ? `，學更多行，還有 ${outside} 句會出現` : ''}。句子裡可能有還沒學過的假名，點開可以看拼音。</p>
           <a class="link-btn" href="#sentences/quiz">改範圍</a>`,
       };

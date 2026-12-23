@@ -20,6 +20,34 @@ export const icons = {
   ),
 };
 
+// ---------- 螢幕報讀 ----------
+
+// 請報讀軟體念一段話，念完手上的才念這段。可以有 HTML（標出日文用），外來的文字要先跳脫。
+// 念的內容放在 #live：它一直都在，只換裡面的字，報讀軟體才會發現。跟著畫面一起重畫的，常常不會念。
+// 晚一點才放進去，剛換的焦點才會先念；傳空字串就是取消還沒念的
+let liveTimer;
+export function announce(html) {
+  const live = document.getElementById('live');
+  clearTimeout(liveTimer);
+  live.textContent = '';
+  if (html) liveTimer = setTimeout(() => (live.innerHTML = html), 150);
+}
+
+// 日文，報讀時換成日文的聲音
+export const asJa = (text) => `<span lang="ja">${text}</span>`;
+// 中文說明裡夾的日文（一串假名，中間可以有空格）
+export const markJa = (text) => text.replace(/[ぁ-ゖァ-ヺー]+(?: [ぁ-ゖァ-ヺー]+)*/g, asJa);
+
+// 整塊重畫之後，按鈕是新的，焦點會不見，報讀會跳回頁面最上面。這裡把焦點放回同一個按鈕（用 data-* 認）。
+// from 是原本的按鈕；處理點擊時要傳點到的那個，因為 Safari 點了按鈕不會有焦點
+export function redraw(el, paint, from = document.activeElement) {
+  const data = from && el.contains(from) ? [...from.attributes].filter((a) => a.name.startsWith('data-')) : [];
+  const same = data.map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+  const at = same ? [...el.querySelectorAll(same)].indexOf(from) : -1;
+  paint();
+  if (same) el.querySelectorAll(same)[at]?.focus({ preventScroll: true });
+}
+
 let timer;
 export function toast(msg) {
   const el = document.getElementById('toast');

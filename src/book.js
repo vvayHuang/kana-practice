@@ -4,6 +4,7 @@
 import { getPref, setPref, mastery, onStatsChange } from './store.js';
 import { reviewCardHTML } from './review.js';
 import { say } from './speech.js';
+import { announce, redraw } from './ui.js';
 
 const FILTERS = { all: '全部', weak: '常答錯', learning: '練習中', new: '還沒練' };
 const LEVEL = { good: '已熟練', learning: '練習中', weak: '常答錯', new: '還沒練' };
@@ -129,15 +130,15 @@ export function renderBook(root, o) {
     } else if (t.dataset.filter) {
       filter = t.dataset.filter;
       setPref(o.filterPref, filter);
-      draw();
-      if (e.detail === 0) el.querySelector(`[data-filter="${filter}"]`)?.focus({ preventScroll: true });
+      redraw(el, draw, t);
+      announce(`列出 ${el.querySelectorAll('.w-row').length} ${o.unit}`);
     } else if (t.dataset.item) {
       toggle(t);
     }
   });
 
   // 其他裝置的紀錄同步進來時，熟練度可能變了
-  const offStats = onStatsChange(draw);
+  const offStats = onStatsChange(() => redraw(el, draw));
 
   draw();
   return offStats;

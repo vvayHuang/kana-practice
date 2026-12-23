@@ -7,7 +7,7 @@ import { savedGroups, wordsIn, rangeLabel } from './range.js';
 import { entryHTML } from './entry.js';
 import { hasBeat } from './beats.js';
 import { renderBook } from './book.js';
-import { icons } from './ui.js';
+import { icons, markJa } from './ui.js';
 
 const show = (w) => display(w, w.script);
 const key = (w) => `word:${w.kana}`;
@@ -29,11 +29,11 @@ export function renderWordbook(root) {
             <h2 class="sheet-title">單字本</h2>
             <span class="muted">${items.length} 個能讀的單字</span>
           </div>
-          <p class="w-range">只列出用 <b>${rangeLabel(groups) || '已選範圍'}</b> 的假名就能寫出來的單字${
+          <p class="w-range">只列出用 <b>${markJa(rangeLabel(groups) || '已選範圍')}</b> 的假名就能寫出來的單字${
             outside ? `，學更多行，還有 ${outside} 個會出現` : ''
           }。點一下單字可以聽發音、看解釋。</p>
           <a class="link-btn" href="#words/quiz">改範圍</a>
-          ${items.some(hasBeat) ? '<a class="link-btn" href="#kana/beats">「っ」「ー」怎麼念？</a>' : ''}`,
+          ${items.some(hasBeat) ? `<a class="link-btn" href="#kana/beats"><span>${markJa('「っ」「ー」怎麼念？')}</span></a>` : ''}`,
       };
     },
     sections: (xs) => [

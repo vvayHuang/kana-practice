@@ -157,6 +157,11 @@ button {
   outline-offset: 2px;
 }
 
+/* 不能操作、只是讓螢幕報讀從這裡接著念的地方，不畫焦點框 */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 .top :focus-visible,
 .play-top :focus-visible {
   outline-color: var(--on-felt);
@@ -178,6 +183,12 @@ button {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* 螢幕報讀念的話。固定在上面，才不會讓頁面多出一點點可以捲 */
+#live {
+  position: fixed;
+  top: 0;
 }
 
 /* ---------- 頁首：一條墨帶，上面是分頁和按鈕 ---------- */
@@ -207,10 +218,6 @@ button {
   align-items: center;
   gap: 10px;
   height: 60px;
-}
-
-.top h1 {
-  margin: 0;
 }
 
 .tabs {

@@ -3,7 +3,7 @@
 import { mastery } from './store.js';
 import { SCENES, SCENE_BY_ID, sceneKey } from './scenes.js';
 import { renderBook } from './book.js';
-import { icons } from './ui.js';
+import { icons, markJa } from './ui.js';
 
 const speakBtn = (q, which, label) =>
   `<button type="button" class="icon-btn plain small" data-act="speak-ex" data-item="${q.id}" data-say="${which}" aria-label="${label}">${icons.volume}</button>`;
@@ -54,7 +54,7 @@ export function renderScene(root, id) {
     id: (q) => q.id,
     rowHTML: (q) => `
       <span class="s-text">
-        <span class="sc-ask">${q.ask}</span>
+        <span class="sc-ask">${markJa(q.ask)}</span>
         ${q.they ? `<span class="sc-they-line">對方：<span lang="ja">${q.they.ja}</span></span>` : ''}
         ${q.answer.ja ? `<span class="s-ja" lang="ja">${q.answer.ja}</span>` : ''}
         <span class="s-zh">${q.answer.zh}</span>
@@ -77,7 +77,7 @@ export function renderScene(root, id) {
               </div>`
             : ''
         }
-        <p class="sc-note">${q.note}</p>
+        <p class="sc-note">${markJa(q.note)}</p>
       </div>`,
     speakText: (q) => q.answer.ja || q.they?.ja || '',
     exText: (q, which) => (which === 'they' ? q.they?.ja : q.answer.ja) || '',

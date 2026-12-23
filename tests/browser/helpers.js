@@ -73,7 +73,7 @@ export const test = base.extend({
   },
 });
 
-const ROMAJI = Object.fromEntries(ALL.flatMap((i) => [[i.kana, i.romaji], [toKatakana(i.kana), i.romaji]]));
+export const ROMAJI = Object.fromEntries(ALL.flatMap((i) => [[i.kana, i.romaji], [toKatakana(i.kana), i.romaji]]));
 
 // 題目上的假名（一個字一格，合起來）
 export const promptText = async (page) => (await page.locator('.prompt-main .box').allTextContents()).join('');

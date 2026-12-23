@@ -7,8 +7,8 @@ import { missingBeat } from './beats.js';
 import { sentencesIn, sentenceKey, prepSentence, isOrderRight, isUsualOrder } from './sentences.js';
 import { SCENES, SCENE_BY_ID, SCENE_ITEMS, sceneKey } from './scenes.js';
 import { say, canSpeak } from './speech.js';
-import { icons, inkWash } from './ui.js';
-import { answerStamp, resultStamp } from './stamp.js';
+import { announce, asJa, icons, inkWash, markJa, redraw } from './ui.js';
+import { answerStamp, isStreakMark, resultStamp } from './stamp.js';
 import { canListen, listen, listenNeedsNetwork, onListenChange } from './listen.js';
 import { saidRight } from './said.js';
 import { ROUND, dueQuestions, nextReviewText, practised } from './review.js';
@@ -152,8 +152,9 @@ const STRIKE = `<svg class="strike" viewBox="0 0 24 24" aria-hidden="true">
 const RING = `<svg class="strike" viewBox="0 0 24 24" aria-hidden="true">
   <circle cx="12" cy="12" r="9" transform="rotate(-90 12 12)" /></svg>`;
 
+const FIELD = { mode: '題型', wordMode: '題型', sentMode: '題型', hint: '拼音', script: '文字', length: '題數' };
 const seg = (field, opts, cur) => `
-  <div class="seg block" role="group" data-field="${field}">
+  <div class="seg block" role="group" aria-label="${FIELD[field]}" data-field="${field}">
     ${Object.entries(opts)
       .map(([v, t]) => `<button type="button" data-val="${v}" aria-pressed="${String(cur) === v}">${t}</button>`)
       .join('')}
@@ -285,6 +286,7 @@ export function mountQuiz(root, content, opts = {}) {
       shownAt: performance.now(),
     };
     screen = 'play';
+    announce('');
     draw();
     cue();
   }
@@ -349,6 +351,8 @@ export function mountQuiz(root, content, opts = {}) {
         // 聽到了但對不上，就說聽到什麼；其他情況說為什麼停了
         if (game.sayNote !== 'miss') game.sayNote = why === 'done' ? 'miss' : why;
         draw();
+        const heard = game.sayNote === 'miss' && game.heard ? `聽到「${asJa(esc(game.heard))}」。` : '';
+        announce(heard + SAY_NOTE[game.sayNote]);
       },
     });
     hearing = h;
@@ -377,13 +381,16 @@ export function mountQuiz(root, content, opts = {}) {
     if (i < 0 || i >= q.bank.length || q.placed.length >= q.item.chunks.length) return;
     q.placed.push(i);
     draw();
+    const full = q.placed.length === q.item.chunks.length;
+    announce(full ? `排好了：${asJa(placedChunks(q).join(' '))}` : `${asJa(q.bank[i].t)}放在第 ${q.placed.length} 個`);
   }
 
   function unplace(k) {
     const q = game?.qs[game.i];
     if (screen !== 'play' || game.answered || !q?.bank || k < 0 || k >= q.placed.length) return;
-    q.placed.splice(k, 1);
+    const [i] = q.placed.splice(k, 1);
     draw();
+    announce(`拿回${asJa(q.bank[i].t)}`);
   }
 
   function check() {
@@ -413,8 +420,9 @@ export function mountQuiz(root, content, opts = {}) {
     }
     say(speakText(q));
     draw();
+    announce(autoNext(q) ? '' : spokenResult(q));
     // 假名答對會自動跳下一題；單字、句子要看解釋，等使用者自己按「下一題」
-    if (ok && kindOf(q.item) === 'kana') timer = setTimeout(next, 900);
+    if (autoNext(q)) timer = setTimeout(next, 900);
   }
 
   function next() {
@@ -428,9 +436,67 @@ export function mountQuiz(root, content, opts = {}) {
     game.sayNote = '';
     game.shownAt = performance.now();
     if (game.i >= game.qs.length) screen = 'result';
+    announce('');
     draw();
     cue();
   }
+
+  // 假名答對了會自動換下一題
+  const autoNext = (q) => game.answered && game.ok && kindOf(q.item) === 'kana';
+
+  // ---------- 螢幕報讀 ----------
+  // 換題時焦點放在題目上（聽句子、念出來是放在按鈕上，按一下就能聽、能念），報讀會念出 asked()。
+  // 答完後焦點放在「下一題」，再請報讀念 spokenResult()：畫面上的對錯是圈和叉，正確答案也寫在別的地方，這裡一次講完。
+
+  // label 是題目的說明，main 是題目本身
+  const asked = (label, main = '') =>
+    `第 ${game.i + 1} 題，共 ${game.qs.length} 題。${label}${main && !label.endsWith('？') ? '：' : ''}${main}`;
+
+  // 題目那張紙的屬性。aria-label 裡只能是文字，不能標出日文
+  const promptAttrs = (label, main) => `role="group" tabindex="-1" aria-label="${esc(asked(label, main))}"`;
+
+  const bare = (sentence) => sentence.replace(/。$/, ''); // 後面還要接話，拿掉句號
+
+  function spokenResult(q) {
+    const { item, mode } = q;
+    const picked = q.options?.[game.picked];
+    const kana = (i) => asJa(show(i, q.script));
+    const answer = isScene(item)
+      ? `${item.answer.ja ? `${asJa(bare(item.answer.ja))}，` : ''}${item.answer.zh}`
+      : isSentence(item)
+        ? `${asJa(bare(item.ja))}，${bare(item.zh)}`
+        : `${kana(item)}，${item.romaji}${isWord(item) ? `，${item.zh}` : ''}`;
+    const why = isScene(item) ? markJa(item.note) : '';
+    if (game.ok) {
+      const streak = isStreakMark(game.streak) ? `連續 ${game.streak} 題。` : '';
+      const usual = mode !== 'order' || isUsualOrder(item, placedChunks(q));
+      return `${mode === 'say' ? '念對了' : '答對了'}。${streak}${usual ? '' : '例句是這樣說的：'}${answer}。${why}`;
+    }
+    const wrong = { say: '', order: '順序不太對。' }[mode] ?? '答錯了。';
+    const mine = !picked
+      ? ''
+      : picked.lost
+        ? `你選的少了「${asJa(picked.lost)}」這一拍。`
+        : isScene(item)
+          ? `你選的是${picked.ja ? `${asJa(bare(picked.ja))}，` : ''}${picked.zh}。`
+          : isSentence(item)
+            ? `你選的是${bare(picked.zh)}。`
+            : `你選的是${kana(picked)}，${picked.romaji}${isWord(item) ? `，${picked.zh}` : ''}。`;
+    return `${wrong}正確答案是${answer}。${mine}${why}`;
+  }
+
+  // 重畫之後，焦點要放在哪裡
+  function moveFocus(isNew) {
+    const focus = (...list) => list.map((s) => el.querySelector(s)).find(Boolean)?.focus({ preventScroll: true });
+    if (screen === 'result') focus('.result');
+    else if (game.answered) focus(autoNext(game.qs[game.i]) ? '.fb-text' : '[data-act="next"]');
+    else if (isNew) focus('.listen-btn', '[data-act="listen"]', '.prompt');
+    else focus('[data-act="listen"]'); // 念出來：開始聽、停下來都會重畫
+  }
+
+  // 排句子：每動一個詞都會重畫，焦點放到下一個可以點的詞，排完了就放到「檢查答案」
+  const focusChip = () =>
+    (el.querySelector('[data-act="check"]:not(:disabled)') || el.querySelector('[data-chip]'))?.focus({ preventScroll: true });
 
   // ---------- 畫面 ----------
 
@@ -475,9 +541,9 @@ export function mountQuiz(root, content, opts = {}) {
         name = `${g.label}・共 ${g.items.length} 個`;
       }
       return `<button type="button" class="row-pick${g.kind === 'seion' && g.id !== 'n' ? '' : ' wide'}" data-group="${g.id}"
-        aria-pressed="${on}" aria-label="${g.label}：${name}">
-        <span class="rp-kana" lang="ja" aria-hidden="true">${kana}</span>
-        <span class="rp-name" aria-hidden="true">${name}</span>
+        aria-pressed="${on}">
+        <span class="rp-kana" lang="ja">${kana}</span>
+        <span class="rp-name">${name}</span>
       </button>`;
     };
     const count = lengthOn === 'all' ? total : lengthOn;
@@ -589,9 +655,9 @@ export function mountQuiz(root, content, opts = {}) {
     let text;
     if (q.mode === 'say')
       text = ok
-        ? `<div class="fb-text ok">${icons.check}<span>念對了！</span></div>`
+        ? `<div class="fb-text ok" tabindex="-1">${icons.check}<span>念對了！</span></div>`
         : `<div class="fb-text bad"><span>沒關係，先聽聽看</span><small>正確的念法寫在上面</small></div>`;
-    else if (ok) text = `<div class="fb-text ok">${icons.check}<span>答對了！</span></div>`;
+    else if (ok) text = `<div class="fb-text ok" tabindex="-1">${icons.check}<span>答對了！</span></div>`;
     // 情境題答完每個選項都會寫出意思，這裡只說選到的是什麼
     else if (isScene(q.item))
       text = `<div class="fb-text bad">
@@ -632,17 +698,17 @@ export function mountQuiz(root, content, opts = {}) {
     const done = game.i + (game.answered ? 1 : 0);
     return `<div class="play-top">
       <button type="button" class="icon-btn" data-act="quit" aria-label="結束測驗">${icons.close}</button>
-      <div class="progress" role="progressbar" aria-label="進度" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}">
+      <div class="progress" role="progressbar" aria-label="進度" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}" aria-valuetext="共 ${n} 題，做完 ${done} 題">
         <div class="bar" style="transform:scaleX(${done / n})"></div>
       </div>
-      <span class="counter">${game.i + 1} / ${n}</span>
+      <span class="counter" aria-hidden="true">${game.i + 1} / ${n}</span>
     </div>`;
   }
 
   // 四個選項：答完後答對的那格圈起來，選錯的那格打叉，其他的變淡
   function optionsHTML(q, label, cls, ja) {
     const correctIdx = q.options.findIndex((o) => isRight(o, q));
-    return `<div class="options${cls}">
+    return `<div class="options${cls}" role="group" aria-label="選項">
       ${q.options
         .map((o, idx) => {
           let state = '';
@@ -650,7 +716,7 @@ export function mountQuiz(root, content, opts = {}) {
           return `<button type="button" class="opt ${state}" data-opt="${idx}" ${game.answered ? 'disabled' : ''}>
             <span class="num" aria-hidden="true">${idx + 1}</span>
             <span class="opt-label"${ja ? ' lang="ja"' : ''}>${label(o)}</span>
-            ${state === 'wrong' ? STRIKE : state === 'correct' ? RING : ''}
+            ${state === 'wrong' ? `${STRIKE}<span class="vh">，你選的</span>` : state === 'correct' ? `${RING}<span class="vh">，正確答案</span>` : ''}
           </button>`;
         })
         .join('')}
@@ -682,11 +748,15 @@ export function mountQuiz(root, content, opts = {}) {
       <div class="play">
         ${playTopHTML()}
 
-        <section class="sheet prompt${explain ? ' answered' : ''}">
+        <section class="sheet prompt${explain ? ' answered' : ''}" ${promptAttrs(view.label, view.main)}>
           ${ok ? answerStamp(game.streak) : ''}
           <p class="prompt-label">${view.label}</p>
           <div class="prompt-main ${view.cls}"${showsKana ? ` lang="ja" style="--n:${chars.length}"` : ''}>${
-            showsKana ? chars.map((ch) => `<span class="box${isSmallKana(ch) ? ' small' : ''}">${ch}</span>`).join('') : view.main
+            showsKana
+              ? `<span class="vh">${shown}</span>${chars // 報讀要整個字一起念，不要一格一格念
+                  .map((ch) => `<span class="box${isSmallKana(ch) ? ' small' : ''}" aria-hidden="true">${ch}</span>`)
+                  .join('')}`
+              : view.main
           }</div>
           ${
             (showsKana && mode !== 'say') || game.answered
@@ -700,21 +770,18 @@ export function mountQuiz(root, content, opts = {}) {
         <div class="dock">
           ${
             mode === 'say'
-              ? sayDockHTML(q, ok)
+              ? sayDockHTML(q, ok, asked(view.label, shown))
               : `${optionsHTML(q, view.opt, word ? ' words' : '', view.ja)}
-                <div class="feedback" aria-live="polite">${game.answered ? feedbackHTML(q, ok) : ''}</div>`
+                <div class="feedback">${game.answered ? feedbackHTML(q, ok) : ''}</div>`
           }
         </div>
       </div>`;
-
-    // 不會自動跳題時，把焦點放到「下一題」，鍵盤直接按 Enter 就好；念出來還沒答時，放在麥克風上，按空白鍵就能念
-    if (game.answered && (!ok || word)) el.querySelector('[data-act="next"]')?.focus({ preventScroll: true });
-    else if (mode === 'say' && !game.answered) el.querySelector('[data-act="listen"]')?.focus({ preventScroll: true });
   }
 
   // 念出來的下半部：一個大大的麥克風按鈕，和四個選項一樣高，版面才不會跳；
   // 下面那一條寫聽到什麼，旁邊是「不會念」。聽到的字是語音辨識給的，要先跳脫才能放進 HTML。
-  function sayDockHTML(q, ok) {
+  // ask：題目，剛換題時焦點就在麥克風上，要先念出題目
+  function sayDockHTML(q, ok, ask) {
     const heard = game.heard ? `「${esc(game.heard)}」` : '';
     let pad;
     if (game.answered && ok) {
@@ -724,7 +791,7 @@ export function mountQuiz(root, content, opts = {}) {
     } else {
       const on = !!hearing;
       pad = `<button type="button" class="say-pad${on ? ' on' : ''}" data-act="listen">
-          ${icons.mic}<span class="say-label">${on ? '正在聽⋯ 再按一下停止' : game.sayNote ? '再念一次' : '按一下，念出來'}</span>
+          ${icons.mic}${on || game.sayNote ? '' : `<span class="vh">${markJa(ask)}。</span>`}<span class="say-label">${on ? '正在聽⋯ 再按一下停止' : game.sayNote ? '再念一次' : '按一下，念出來'}</span>
           <span class="say-heard" lang="ja">${on ? heard : ''}</span>
         </button>`;
     }
@@ -736,7 +803,7 @@ export function mountQuiz(root, content, opts = {}) {
           ${miss ? `<small>${SAY_NOTE.miss}</small>` : ''}
         </div>
         <button type="button" class="btn ghost" data-act="say-skip">不會念</button>`;
-    return `${pad}<div class="feedback" aria-live="polite">${note}</div>`;
+    return `${pad}<div class="feedback">${note}</div>`;
   }
 
   // 情境題：場合（中文）、對方說的話（接話題才有），選出該說的話。
@@ -766,7 +833,9 @@ export function mountQuiz(root, content, opts = {}) {
     el.innerHTML = `
       <div class="play">
         ${playTopHTML()}
-        <section class="sheet prompt s-prompt sc-prompt${answered ? ' answered' : ''}">
+        <section class="sheet prompt s-prompt sc-prompt${answered ? ' answered' : ''}" ${promptAttrs(
+          it.ask + (it.they ? `對方說：${it.they.ja}` : ''),
+        )}>
           ${ok ? answerStamp(game.streak) : ''}
           <p class="prompt-label">情境題・${SCENE_BY_ID[it.scene].name}</p>
           ${
@@ -775,19 +844,17 @@ export function mountQuiz(root, content, opts = {}) {
               : ''
           }
           <div class="s-main">
-            <p class="sc-ask">${it.ask}</p>
+            <p class="sc-ask">${markJa(it.ask)}</p>
             ${they}
           </div>
-          ${answered ? `<div class="sc-why"><p class="entry-label">為什麼</p><p class="sc-note">${it.note}</p></div>` : ''}
+          ${answered ? `<div class="sc-why"><p class="entry-label">為什麼</p><p class="sc-note">${markJa(it.note)}</p></div>` : ''}
           <p class="prompt-meta">${game.streak >= 3 ? `連續答對 ${game.streak} 題` : '&nbsp;'}</p>
         </section>
         <div class="dock">
           ${optionsHTML(q, label, ' sentences scene', false)}
-          <div class="feedback" aria-live="polite">${answered ? feedbackHTML(q, ok) : ''}</div>
+          <div class="feedback">${answered ? feedbackHTML(q, ok) : ''}</div>
         </div>
       </div>`;
-
-    if (answered) el.querySelector('[data-act="next"]')?.focus({ preventScroll: true });
   }
 
   // 句子題：排句子、選意思、聽句子
@@ -813,13 +880,15 @@ export function mountQuiz(root, content, opts = {}) {
     else if (q.mode === 'listen')
       main = answered
         ? ja + romaji
-        : `<button type="button" class="listen-btn" data-act="speak">${icons.volume}<span>再聽一次</span></button>`;
+        : `<button type="button" class="listen-btn" data-act="speak">
+            ${icons.volume}<span class="vh">${asked(label)}</span><span>再聽一次</span>
+          </button>`;
     else {
       const left = s.chunks.length - q.placed.length;
       // 答錯時寫出正確的句子；排法和例句不同但也對的時候，寫出例句的說法
       const answer = !answered ? '' : !ok ? '正確的句子' : isUsualOrder(s, placedChunks(q)) ? '' : '也對！例句是這樣說的';
       main = `<p class="s-zh big">${s.zh}</p>
-        <div class="s-line${answered ? (ok ? ' correct' : ' wrong') : ''}" aria-label="你排的句子">
+        <div class="s-line${answered ? (ok ? ' correct' : ' wrong') : ''}" role="group" aria-label="你排的句子">
           ${q.placed.map((bi, k) => chip(q.bank[bi], `data-placed="${k}"`)).join('')}
           ${'<span class="slot" aria-hidden="true"></span>'.repeat(Math.max(0, left))}
           ${answered ? (ok ? RING : STRIKE) : ''}
@@ -843,7 +912,7 @@ export function mountQuiz(root, content, opts = {}) {
         </div>
         ${
           answered
-            ? `<div class="feedback" aria-live="polite">${feedbackHTML(q, ok)}</div>`
+            ? `<div class="feedback">${feedbackHTML(q, ok)}</div>`
             : `<div class="order-actions">
                 <button type="button" class="btn" data-act="clear" ${q.placed.length ? '' : 'disabled'}>清除</button>
                 <button type="button" class="btn primary" data-act="check" ${full ? '' : 'disabled'}>檢查答案</button>
@@ -852,13 +921,16 @@ export function mountQuiz(root, content, opts = {}) {
     } else {
       dock = `
         ${optionsHTML(q, (o) => o.zh, ' sentences', false)}
-        <div class="feedback" aria-live="polite">${answered ? feedbackHTML(q, ok) : ''}</div>`;
+        <div class="feedback">${answered ? feedbackHTML(q, ok) : ''}</div>`;
     }
 
     el.innerHTML = `
       <div class="play">
         ${playTopHTML()}
-        <section class="sheet prompt s-prompt${answered ? ' answered' : ''}">
+        <section class="sheet prompt s-prompt${answered ? ' answered' : ''}" ${promptAttrs(
+          label,
+          { order: s.zh, mean: s.ja }[q.mode],
+        )}>
           ${ok ? answerStamp(game.streak) : ''}
           <p class="prompt-label">${label}</p>
           ${
@@ -876,8 +948,6 @@ export function mountQuiz(root, content, opts = {}) {
         </section>
         <div class="dock">${dock}</div>
       </div>`;
-
-    if (answered) el.querySelector('[data-act="next"]')?.focus({ preventScroll: true });
   }
 
   function drawResult() {
@@ -909,7 +979,7 @@ export function mountQuiz(root, content, opts = {}) {
     const sceneList = (qs) => `<ul class="miss-sent">
       ${qs
         .map(
-          (q) => `<li><span class="sc-ask">${q.item.ask}</span>${
+          (q) => `<li><span class="sc-ask">${markJa(q.item.ask)}</span>${
             q.item.answer.ja ? `<span class="s-ja" lang="ja">${q.item.answer.ja}</span>` : ''
           }<span class="s-zh">${q.item.answer.zh}</span></li>`,
         )
@@ -924,11 +994,13 @@ export function mountQuiz(root, content, opts = {}) {
         )
         .join('')}
     </ul>`;
+    const title = !opts.review ? '測驗完成' : due.length ? '這一輪做完了' : '複習完成';
+    const score = `答對 ${game.score} 題，共 ${n} 題`;
     el.innerHTML = `
-      <section class="sheet result">
+      <section class="sheet result" role="group" tabindex="-1" aria-label="${title}。${score}。${resultMessage(pct, kind)}">
         ${resultStamp(pct)}
-        <h2 class="sheet-title">${!opts.review ? '測驗完成' : due.length ? '這一輪做完了' : '複習完成'}</h2>
-        <p class="score" aria-label="答對 ${game.score} 題，共 ${n} 題">${game.score}<small> / ${n}</small></p>
+        <h2 class="sheet-title">${title}</h2>
+        <p class="score" role="img" aria-label="${score}">${game.score}<small> / ${n}</small></p>
         <p class="msg">${resultMessage(pct, kind)}</p>
         ${reviewNote}
         ${misses.length ? `<h3><i class="dot weak"></i>答錯的${noun}</h3>${kanaList(misses)}` : ''}
@@ -959,7 +1031,11 @@ export function mountQuiz(root, content, opts = {}) {
     document.body.classList.toggle('is-playing', screen === 'play'); // 作答時收起頁首，畫面只留題目
     // 換畫面或換題時回到頂端，題目才不會被頁首擋住
     const idx = screen === 'play' ? game.i : -1;
-    if (screen !== lastScreen || idx !== lastIndex) window.scrollTo(0, 0);
+    const isNew = screen !== lastScreen || idx !== lastIndex;
+    if (isNew) window.scrollTo(0, 0);
+    if (screen !== 'setup') moveFocus(isNew);
+    // 按了「結束測驗」「回到設定」：原本的按鈕不見了，從頁面標題開始念
+    else if (isNew) root.querySelector('.page-title')?.focus({ preventScroll: true });
     lastScreen = screen;
     lastIndex = idx;
   }
@@ -969,41 +1045,31 @@ export function mountQuiz(root, content, opts = {}) {
   el.addEventListener('click', (e) => {
     const t = e.target.closest('button');
     if (!t || !el.contains(t)) return;
-    const fromKeyboard = e.detail === 0;
-    let refocus = null;
-
     const field = t.parentElement?.dataset.field;
     if (field && t.dataset.val) {
       cfg[field] = field === 'length' && t.dataset.val !== 'all' ? Number(t.dataset.val) : t.dataset.val;
-      refocus = `[data-field="${field}"] [data-val="${t.dataset.val}"]`;
     } else if (t.dataset.group) {
       const id = t.dataset.group;
       if (cfg.groups.has(id)) cfg.groups.delete(id);
       else cfg.groups.add(id);
-      refocus = `[data-group="${id}"]`;
     } else if (t.dataset.scene) {
       const id = t.dataset.scene;
       if (cfg.scenes.has(id)) cfg.scenes.delete(id);
       else cfg.scenes.add(id);
-      refocus = `[data-scene="${id}"]`;
     } else if (t.dataset.quick?.startsWith('scenes-')) {
       cfg.scenes = new Set(t.dataset.quick === 'scenes-all' ? SCENES.map((x) => x.id) : []);
-      refocus = `[data-quick="${t.dataset.quick}"]`;
     } else if (t.dataset.quick) {
       const q = t.dataset.quick;
       cfg.groups = new Set(
         q === 'all' ? GROUPS.map((g) => g.id) : q === 'seion' ? GROUPS.filter((g) => g.kind === 'seion').map((g) => g.id) : [],
       );
-      refocus = `[data-quick="${q}"]`;
     } else if ('opt' in t.dataset) {
       answer(Number(t.dataset.opt));
       return;
     } else if ('chip' in t.dataset || 'placed' in t.dataset) {
       if ('chip' in t.dataset) place(Number(t.dataset.chip));
       else unplace(Number(t.dataset.placed));
-      // 用鍵盤操作時，焦點放到下一個可以點的詞，排完了就放到「檢查答案」
-      if (fromKeyboard)
-        (el.querySelector('[data-act="check"]:not(:disabled)') || el.querySelector('[data-chip]'))?.focus({ preventScroll: true });
+      focusChip();
       return;
     } else {
       const q = game?.qs[game.i];
@@ -1017,6 +1083,8 @@ export function mountQuiz(root, content, opts = {}) {
           if (q?.bank && !game.answered) {
             q.placed = [];
             draw();
+            announce('清除了');
+            focusChip();
           }
           return;
         case 'speak-ex': return q?.item.dict && say(q.item.dict.ex, { force: true });
@@ -1047,8 +1115,8 @@ export function mountQuiz(root, content, opts = {}) {
     }
 
     saveCfg();
-    draw();
-    if (fromKeyboard && refocus) el.querySelector(refocus)?.focus({ preventScroll: true });
+    redraw(el, draw, t);
+    announce(el.querySelector('.start-sum').innerHTML.replace('</b>', '，</b>')); // 改了設定之後，有幾題可以練
   });
 
   // 鍵盤：1–4 選答案，Enter / 空白鍵 下一題
@@ -1060,6 +1128,7 @@ export function mountQuiz(root, content, opts = {}) {
       if (e.key === 'Backspace') {
         e.preventDefault();
         unplace(q.placed.length - 1);
+        focusChip();
       } else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
         check();
@@ -1079,11 +1148,11 @@ export function mountQuiz(root, content, opts = {}) {
 
   // 其他裝置的紀錄同步進來時，設定畫面的「常答錯」數量可能要更新
   const offStats = onStatsChange(() => {
-    if (screen === 'setup' && cfgQuestions().qs.filter(isWeak).length !== weakShown) draw();
+    if (screen === 'setup' && cfgQuestions().qs.filter(isWeak).length !== weakShown) redraw(el, draw);
   });
   // claude.ai 上要等平台回覆才知道能不能聽，知道以後設定畫面要多出（或拿掉）「念出來」
   const offListen = onListenChange(() => {
-    if (screen === 'setup' && (cfg.content === 'word' || cfg.content === 'kana')) draw();
+    if (screen === 'setup' && (cfg.content === 'word' || cfg.content === 'kana')) redraw(el, draw);
   });
 
   if (opts.review) {

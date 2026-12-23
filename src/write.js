@@ -9,7 +9,7 @@ import { STROKES } from './strokes.js';
 import { pointsOf, judge } from './trace.js';
 import { praiseStamp } from './stamp.js';
 import { say } from './speech.js';
-import { icons } from './ui.js';
+import { announce, asJa, icons, markJa } from './ui.js';
 
 const SIZE = 109; // 一格的大小，和筆順資料一樣
 const HELP_AFTER = 2; // 自己寫的時候，同一筆錯這麼多次就標出這一筆怎麼寫
@@ -107,7 +107,7 @@ export function renderWrite(root, kana) {
         <span class="wr-script">${script === 'kata' ? '片假名' : '平假名'}</span>
         <button type="button" class="icon-btn plain" data-act="speak" aria-label="播放發音">${icons.volume}</button>
       </div>
-      ${note ? `<p class="wr-note">${note}</p>` : ''}
+      ${note ? `<p class="wr-note">${markJa(note)}</p>` : ''}
       ${isDone() && !misses ? praiseStamp : ''}`;
   }
 
@@ -175,6 +175,7 @@ export function renderWrite(root, kana) {
       /* 改不了網址也沒關係，畫面照常換字 */
     }
     load(next);
+    announce(`${asJa(shown())}，${item.romaji}`);
   }
 
   function paintMode() {

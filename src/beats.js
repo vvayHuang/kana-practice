@@ -2,6 +2,7 @@
 // 五十音表最下面的說明、單字解釋裡的節拍，和測驗裡「少一拍」的錯誤選項都在這裡。
 
 import { toKatakana } from './kana.js';
+import { asJa, markJa } from './ui.js';
 import { romajiOfUnits } from './words.js';
 
 // pairs：[少一拍的詞, 有這一拍的詞]，每個詞是 [假名, 拼音, 意思]，點了可以聽，比較差在哪
@@ -34,7 +35,7 @@ const word = ([kana, romaji, zh]) => `<button type="button" class="bt-word" data
 // 五十音表最下面的一區
 export const beatsSectionHTML = () => `
   <section class="sheet beats" id="beats">
-    <div class="sec-head"><h2 class="sheet-title">促音・長音</h2><span>不是新的音，但念的時候佔一拍</span></div>
+    <div class="sec-head"><h2 class="sheet-title" tabindex="-1">促音・長音</h2><span>不是新的音，但念的時候佔一拍</span></div>
     <div class="bt-list">
       ${LESSONS.map(
         (l) => `<div class="bt">
@@ -44,7 +45,7 @@ export const beatsSectionHTML = () => `
               .join('')}</div>
             <h3>${l.title}</h3>
           </div>
-          <p>${l.text}</p>
+          <p>${markJa(l.text)}</p>
           <p class="bt-tip">點點看，聽聽差在哪：</p>
           <div class="bt-pairs">${l.pairs.flat().map(word).join('')}</div>
         </div>`,
@@ -64,7 +65,7 @@ export function beatsHTML(w) {
   if (!beats.length) return '';
   return `<p class="entry-beats">
     <b lang="ja">${w.units.map((u) => inScript(w, u)).join('・')}</b>
-    <span>念 ${w.size} 拍，${beats.map((b) => `「${inScript(w, b)}」${NAMES[b]}`).join('，')}。</span>
+    <span>念 ${w.size} 拍，${beats.map((b) => `「${asJa(inScript(w, b))}」${NAMES[b]}`).join('，')}。</span>
   </p>`;
 }
 

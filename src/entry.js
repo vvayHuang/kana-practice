@@ -3,7 +3,7 @@
 
 import { display } from './kana.js';
 import { beatsHTML } from './beats.js';
-import { icons } from './ui.js';
+import { icons, markJa } from './ui.js';
 
 const show = (w) => display(w, w.script);
 
@@ -32,12 +32,12 @@ export function entryHTML(w, head) {
     <div class="entry">
       ${headHTML}
       <div class="entry-tags">
-        <span class="tag">${d.pos}</span>
+        <span class="tag">${markJa(d.pos)}</span>
         ${d.origin ? `<span class="tag">${kata ? '來源' : '漢字'} <b${kata ? '' : ' lang="ja"'}>${d.origin}</b></span>` : ''}
       </div>
       ${beatsHTML(w)}
       <p class="entry-label">使用情境</p>
-      <p class="entry-note">${d.note}</p>
+      <p class="entry-note">${markJa(d.note)}</p>
       <div class="entry-label">
         例句
         <button type="button" class="icon-btn plain small" data-act="speak-ex" data-item="${w.kana}" aria-label="播放例句">${icons.volume}</button>

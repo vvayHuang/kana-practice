@@ -4,7 +4,7 @@ import { savedGroups, itemsIn, scriptsFor, rangeLabel } from './range.js';
 import { reviewCardHTML } from './review.js';
 import { beatsSectionHTML } from './beats.js';
 import { say } from './speech.js';
-import { icons } from './ui.js';
+import { announce, icons, markJa, redraw } from './ui.js';
 
 export function renderChart(root) {
   const el = document.createElement('div');
@@ -24,8 +24,10 @@ export function renderChart(root) {
   const LEVEL = { good: '已熟練', learning: '練習中', weak: '常答錯' };
   const cellLabel = (c) => {
     const level = LEVEL[mastery(keyOf(c, script))];
-    return `${conv(c.kana)}，${c.romaji}${level ? `，${level}` : ''}`;
+    const romaji = getPref('showRomaji', true) ? `，${c.romaji}` : '';
+    return `${conv(c.kana)}${romaji}${level ? `，${level}` : ''}`;
   };
+  const cellOf = (kana) => el.querySelector(`.cell[data-kana="${kana}"]`);
 
   function cellHTML(c) {
     if (!c) return '<span class="cell empty" aria-hidden="true"></span>';
@@ -42,7 +44,7 @@ export function renderChart(root) {
 
   // 一張格線表：最上面一列是母音，最左邊一欄直寫行名
   const sectionHTML = (sec) => `
-    <div class="sec-head"><h2 class="sheet-title">${sec.title}</h2><span>${sec.note}</span></div>
+    <div class="sec-head"><h2 class="sheet-title">${sec.title}</h2><span>${markJa(sec.note)}</span></div>
     <div class="grid cols-${sec.cols.length}">
       <span class="corner" aria-hidden="true"></span>
       ${sec.cols.map((c) => `<span class="col-h" aria-hidden="true">${c}</span>`).join('')}
@@ -76,7 +78,7 @@ export function renderChart(root) {
       </div>
       <div class="d-info">
         <div class="d-romaji">${c.romaji}</div>
-        ${note ? `<div class="d-note">${note}</div>` : ''}
+        ${note ? `<div class="d-note">${markJa(note)}</div>` : ''}
         <div class="d-stat">${stat}</div>
       </div>
       <button type="button" class="icon-btn ink" data-act="speak" aria-label="播放發音">${icons.volume}</button>
@@ -97,7 +99,7 @@ export function renderChart(root) {
       ? '<b>還沒選範圍</b>下一步選要練哪幾行'
       : weak.length
         ? `<b>${items.length} 個假名</b>常答錯的 <span lang="ja">${weak.slice(0, 3).join('、')}</span>${weak.length > 3 ? ' 等' : ''} 會先出`
-        : `<b>${items.length} 個假名</b>範圍：${rangeLabel(groups)}`;
+        : `<b>${items.length} 個假名</b>範圍：${markJa(rangeLabel(groups))}`;
     bar.innerHTML = `
       <p class="start-sum">${sum}</p>
       <a class="btn primary" href="#kana/quiz">練習假名 ${icons.arrow}</a>`;
@@ -150,24 +152,34 @@ export function renderChart(root) {
         .map((sec) => `<section class="sheet">${sectionHTML(sec)}</section>`)
         .join('')}
       ${beatsSectionHTML()}
-      <div class="detail" ${selected ? '' : 'hidden'}>${selected ? detailHTML(selected) : ''}</div>`;
+      <div class="detail" role="group" aria-label="這個假名的說明" ${selected ? '' : 'hidden'}>${selected ? detailHTML(selected) : ''}</div>`;
+    if (selected) cellOf(selected.kana).after(el.querySelector('.detail'));
     paintBar();
   }
 
   function select(kana) {
     selected = BY_KANA[kana];
     el.querySelectorAll('.cell.is-selected').forEach((c) => c.classList.remove('is-selected'));
-    el.querySelector(`.cell[data-kana="${kana}"]`)?.classList.add('is-selected');
+    const cell = cellOf(kana);
+    cell.classList.add('is-selected');
     const d = el.querySelector('.detail');
     d.innerHTML = detailHTML(selected);
+    // 說明固定在畫面底部，但排在這個假名後面：用鍵盤或報讀時，下一個就是它，不用走完整張表。
+    // 已經開著的只是換內容，不要再滑進來一次
+    d.style.animation = d.hidden ? '' : 'none';
+    cell.after(d);
     d.hidden = false;
+    announce(`${NOTES[kana] ? `${markJa(NOTES[kana])}。` : ''}${statText(selected)}。說明和練習寫在下一個。`);
     say(conv(kana));
   }
 
-  function close() {
+  // back：焦點放回剛剛那個假名
+  function close(back) {
+    const cell = cellOf(selected.kana);
     selected = null;
-    el.querySelectorAll('.cell.is-selected').forEach((c) => c.classList.remove('is-selected'));
+    cell.classList.remove('is-selected');
     el.querySelector('.detail').hidden = true;
+    if (back) cell.focus({ preventScroll: true });
   }
 
   el.addEventListener('click', (e) => {
@@ -176,7 +188,7 @@ export function renderChart(root) {
     if (t.dataset.script) {
       script = t.dataset.script;
       setPref('chartScript', script);
-      draw();
+      redraw(el, draw, t);
     } else if (t.dataset.kana) {
       select(t.dataset.kana);
     } else if (t.dataset.listen) {
@@ -184,7 +196,7 @@ export function renderChart(root) {
     } else if (t.dataset.act === 'speak' && selected) {
       say(conv(selected.kana), { force: true });
     } else if (t.dataset.act === 'close') {
-      close();
+      close(true);
     }
   });
 
@@ -192,20 +204,25 @@ export function renderChart(root) {
     if (e.target.dataset.act !== 'romaji') return;
     setPref('showRomaji', e.target.checked);
     el.classList.toggle('hide-romaji', !e.target.checked);
+    paintLevels();
   });
 
   const onKey = (e) => {
-    if (e.key === 'Escape' && selected) close();
+    if (e.key === 'Escape' && selected) close(el.querySelector('.detail').contains(document.activeElement));
   };
   document.addEventListener('keydown', onKey);
 
-  // 其他裝置的紀錄同步進來時，只更新熟練度顏色和次數，不整個重畫
-  const offStats = onStatsChange(() => {
+  function paintLevels() {
     el.querySelectorAll('.cell[data-kana]').forEach((b) => {
       b.classList.remove('m-new', 'm-learning', 'm-weak', 'm-good');
       b.classList.add(`m-${mastery(keyOf(BY_KANA[b.dataset.kana], script))}`);
       b.setAttribute('aria-label', cellLabel(BY_KANA[b.dataset.kana]));
     });
+  }
+
+  // 其他裝置的紀錄同步進來時，只更新熟練度顏色和次數，不整個重畫
+  const offStats = onStatsChange(() => {
+    paintLevels();
     el.querySelector('.review-card')?.remove();
     if (hasStats()) el.querySelector('.start-card:not(.next-step)')?.remove();
     el.insertAdjacentHTML('afterbegin', reviewCardHTML(['kana']));

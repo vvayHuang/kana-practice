@@ -40,7 +40,7 @@ function seal(chars, { dots = 0, ring = false, flip = false, cls = '' } = {}) {
 // 連續答對 3、5 題，之後每 10 題，印章換成「三連」「五連」「十連」……，墨點越濺越多；十連起外面再擴散一圈
 const KANJI = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
 const streakName = (n) => (n === 100 ? '百' : n < 10 ? KANJI[n] : `${n >= 20 ? KANJI[n / 10] : ''}十`);
-const isStreakMark = (n) => n === 3 || n === 5 || (n >= 10 && n <= 100 && n % 10 === 0);
+export const isStreakMark = (n) => n === 3 || n === 5 || (n >= 10 && n <= 100 && n % 10 === 0);
 
 // 答對時蓋在題目紙左上角的印章
 export function answerStamp(streak) {
