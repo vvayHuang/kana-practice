@@ -3,6 +3,7 @@ import { WORDS } from './words.js';
 import { getPref, setPref, record, mastery, recentRate, weight, onStatsChange, slowLimit } from './store.js';
 import { DEFAULT_GROUPS, itemsIn, scriptsFor, wordsIn } from './range.js';
 import { entryHTML, markWord } from './entry.js';
+import { missingBeat } from './beats.js';
 import { sentencesIn, sentenceKey, prepSentence, isOrderRight, isUsualOrder } from './sentences.js';
 import { SCENES, SCENE_BY_ID, SCENE_ITEMS, sceneKey } from './scenes.js';
 import { say, canSpeak } from './speech.js';
@@ -107,13 +108,15 @@ function makeOptions(q, pool) {
   return shuffle([q.item, ...picks]);
 }
 
-// 單字的干擾選項：優先挑同一種文字裡開頭相同、長度相同的單字，比較不容易用猜的
-function makeWordOptions(q, pool) {
-  const picks = [];
+// 單字的干擾選項：優先挑同一種文字裡開頭相同、長度相同的單字，比較不容易用猜的。
+// 選拼音、選單字時，有「っ」「ー」的單字會多放一個少了那一拍的寫法（きって 配 きて），要看清楚才答得對
+function makeWordOptions(q, pool, mode) {
+  const twin = mode === 'mean' ? null : missingBeat(q.item);
+  const picks = twin ? [twin] : [];
   const add = (list) => {
     for (const w of shuffle(list)) {
       if (picks.length >= 3) return;
-      if (w !== q.item && !picks.includes(w)) picks.push(w);
+      if (w !== q.item && !picks.includes(w) && w.romaji !== twin?.romaji) picks.push(w);
     }
   };
   const same = pool.filter((w) => w.script === q.item.script);
@@ -307,7 +310,7 @@ export function mountQuiz(root, content, opts = {}) {
     if (isSentence(q.item)) return prepSentence(q, pool, mode, canSpeak());
     if (mode === 'say') return { ...q, mode }; // 念出來：沒有選項，要念對才過關
     if (isScene(q.item)) return { ...q, options: shuffle([q.item.answer, ...q.item.wrong]) };
-    return { ...q, options: (isWord(q.item) ? makeWordOptions : makeOptions)(q, pool) };
+    return { ...q, options: isWord(q.item) ? makeWordOptions(q, pool, mode) : makeOptions(q, pool) };
   }
 
   // 題目一出現就念：聽句子一定念；情境題有對方說的話時，照自動發音的設定念
@@ -648,6 +651,12 @@ export function mountQuiz(root, content, opts = {}) {
       text = `<div class="fb-text bad">
           <span>${q.mode === 'order' ? '順序不太對' : '答錯了'}</span>
           <small>${q.mode === 'order' ? '正確的句子寫在上面' : `你選的是「${picked.zh}」`}</small>
+        </div>`;
+    // 選到少一拍的寫法（見 makeWordOptions）
+    else if (word && picked.lost)
+      text = `<div class="fb-text bad">
+          <span>答錯了</span>
+          <small>少了「${picked.lost}」這一拍</small>
         </div>`;
     // 單字的正確答案已經寫在題目下方的解釋裡，這裡只說選到的是什麼
     else if (word)

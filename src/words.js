@@ -56,7 +56,7 @@ function split(word) {
 }
 
 // っ 重複下一個子音（きって → kitte），ー 把前一個母音拉長（ケーキ → kēki）
-function toRomaji(units) {
+export function romajiOfUnits(units) {
   let r = '';
   let double = false;
   for (const u of units) {
@@ -84,7 +84,8 @@ const parse = (text, script) =>
         kana,
         zh,
         script,
-        romaji: toRomaji(units),
+        romaji: romajiOfUnits(units),
+        units, // 一拍一格（拗音算一拍），一律是平假名；っ、ー 各佔一拍
         kinds: units.filter((u) => BY_KANA[u]),
         size: units.length,
         dict: DICT[kana] || null,

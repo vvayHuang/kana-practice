@@ -238,6 +238,10 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 ### Practice cell
 - A square with dashed horizontal and vertical centre guides. In the chart it holds a kana, its romaji at the bottom edge, and a mastery mark in the bottom left corner, never the top right where ゛ and ゜ are written: solid dot for mastered, ring for practising, crimson cross for often missed.
 
+### Beats (促音・長音)
+- The last section of the chart, full width; from 1000px its two lessons sit side by side. Each lesson has the mark in 52px practice cells (small kana sit at the lower left, as on manuscript paper) beside a WenKai 700 title at 17px, then the explanation at 15px, then a ruled two-column table in a 1.5px ink frame: the word without the beat on the left, with it on the right, in Klee One at 22px over its romaji and meaning. Tapping a word plays it.
+- In a dictionary entry the beats are written in Klee One at 20px with ・ between them, over a 14px line that counts them. Words without っ or ー do not show it.
+
 ### Answer option
 - Paper tile with a 1.5px ink border, 76px tall. After answering: the right option turns Green Wash with a 4px green frame and a green ring drawn at its right edge; a wrong pick turns Crimson Wash with a crimson cross drawn in two strokes; the rest drop to dashed Ink Tertiary outlines.
 

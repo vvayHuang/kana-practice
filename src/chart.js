@@ -2,6 +2,7 @@ import { SECTIONS, ALL, BY_KANA, NOTES, toKatakana, display, keyOf } from './kan
 import { getPref, setPref, mastery, getStat, recentRight, hasStats, avgTime, isSlow, onStatsChange } from './store.js';
 import { savedGroups, itemsIn, scriptsFor, rangeLabel } from './range.js';
 import { reviewCardHTML } from './review.js';
+import { beatsSectionHTML } from './beats.js';
 import { say } from './speech.js';
 import { icons } from './ui.js';
 
@@ -147,6 +148,7 @@ export function renderChart(root) {
       ${SECTIONS.slice(1)
         .map((sec) => `<section class="sheet">${sectionHTML(sec)}</section>`)
         .join('')}
+      ${beatsSectionHTML()}
       <div class="detail" ${selected ? '' : 'hidden'}>${selected ? detailHTML(selected) : ''}</div>`;
     paintBar();
   }
@@ -176,6 +178,8 @@ export function renderChart(root) {
       draw();
     } else if (t.dataset.kana) {
       select(t.dataset.kana);
+    } else if (t.dataset.listen) {
+      say(t.dataset.listen, { force: true });
     } else if (t.dataset.act === 'speak' && selected) {
       say(conv(selected.kana), { force: true });
     } else if (t.dataset.act === 'close') {

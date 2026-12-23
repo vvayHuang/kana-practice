@@ -64,12 +64,14 @@ initSync();
 
 // 簡單的 hash 路由。每個分頁先看熟悉度，再從底部的按鈕進去練習：
 //   #kana 五十音表 → #kana/quiz 練習假名
+//   #kana/beats 五十音表，捲到最下面的促音・長音
 //   #words 單字本 → #words/quiz 練習單字
 //   #sentences 情境題的卡片和單字的例句 → #sentences/quiz 練習例句、#scenes/quiz 練習情境題
 //   #kana/review、#words/review、#sentences/review、#scenes/review 今天該複習的題目
 //   #scenes/greet 一個情境的題目 → #scenes/greet/quiz 練習這個情境（都算在句子分頁）
 const ROUTES = {
   kana: (v) => renderChart(v),
+  'kana/beats': (v) => renderChart(v),
   'kana/quiz': (v) => mountQuiz(v, 'kana'),
   words: (v) => renderWordbook(v),
   'words/quiz': (v) => mountQuiz(v, 'word'),
@@ -140,6 +142,7 @@ function route() {
   view.innerHTML = '';
   cleanup = mount(view);
   window.scrollTo(0, 0);
+  if (name === 'kana/beats') document.getElementById('beats').scrollIntoView();
   paintDue();
 }
 

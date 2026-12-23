@@ -930,6 +930,98 @@ button {
   bottom: 4px;
 }
 
+/* 促音・長音：說明，和少一拍、多一拍的詞對照 */
+.bt-list {
+  display: grid;
+  gap: 28px;
+}
+
+.bt-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bt-head h3 {
+  margin: 0;
+  font-family: var(--font-brush);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.bt-boxes {
+  --box: 52px;
+  display: flex;
+  font-family: var(--font-kana);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.bt > p {
+  margin: 10px 0 0;
+  max-width: 34em;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.bt > .bt-tip {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* 左邊少一拍，右邊有這一拍 */
+.bt-pairs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  margin-top: 6px;
+  background: var(--rule);
+  border: 1.5px solid var(--ink);
+}
+
+.bt-word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 6px;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+@media (hover: hover) {
+  .bt-word:hover {
+    background: var(--paper-2);
+  }
+}
+
+.bt-word:active {
+  background: var(--paper-2);
+}
+
+.bt-word:focus-visible {
+  outline-offset: -3px;
+  z-index: 1;
+}
+
+.bt-kana {
+  font-family: var(--font-kana);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.bt-sub {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
 /* 點假名後浮上來的對照紙條 */
 .detail {
   position: fixed;
@@ -1749,6 +1841,23 @@ body.is-playing .wrap {
   margin-left: 4px;
   color: var(--ink);
   font-weight: 600;
+}
+
+/* 有促音、長音的單字：一拍一拍分開寫 */
+.entry-beats {
+  display: flex;
+  flex-direction: column;
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.entry-beats b {
+  font-family: var(--font-kana);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--ink);
 }
 
 .entry-label {
@@ -2691,8 +2800,14 @@ body.is-playing .wrap {
     margin-bottom: 0;
   }
 
-  .chart > .start-card {
+  .chart > .start-card,
+  .chart > .beats {
     grid-column: 1 / -1;
+  }
+
+  .bt-list {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--col-gap);
   }
 
   /* 清單頁：單字本平假名在左、片假名在右；只有一段時佔滿 */
