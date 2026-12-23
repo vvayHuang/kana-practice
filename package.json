@@ -11,6 +11,6 @@
     "build:artifact": "node scripts/build-artifact.mjs"
   },
   "devDependencies": {
-    "vite": "^6.4.5"
+    "vite": "^6.4.6"
   }
 }
