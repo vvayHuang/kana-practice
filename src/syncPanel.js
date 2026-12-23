@@ -1,7 +1,8 @@
-// 頁首右上的「練習紀錄」按鈕：紀錄存在哪裡，以及備份和還原。
+// 頁首右上的「練習紀錄」按鈕：紀錄存在哪裡、備份和還原，以及離線使用。
 // 在 claude.ai 上打開時是雲按鈕，顯示同步狀態，點開後列出雲端上每一份紀錄是哪台裝置、最後什麼時候練習。
 import { getSyncInfo, onSyncChange } from './sync.js';
 import { canDownload, downloadBackup, onDownloadReady, readBackup } from './backup.js';
+import { getOfflineInfo, install, onOfflineChange } from './offline.js';
 import { getPref, hasStats, mergeBackup } from './store.js';
 import { icons } from './ui.js';
 
@@ -77,14 +78,16 @@ function bodyHtml(info) {
 
 // ---------- 備份和還原 ----------
 
+const SAVED = { download: '備份檔已經交給瀏覽器下載了。', share: '備份檔已經交給你選的 App 了。' };
+
 // picked：選好還沒合併的備份
 function backupHtml(picked) {
   if (picked) {
     const answers = Object.values(picked.stats).reduce((n, s) => n + s.c + s.w, 0);
     return `
-      <p class="backup-title">${picked.savedAt ? `備份於 ${when(picked.savedAt)}` : '選好的備份'}</p>
+      <p class="panel-title">${picked.savedAt ? `備份於 ${when(picked.savedAt)}` : '選好的備份'}</p>
       <p class="sync-text">裡面有 ${num(answers)} 題的紀錄。會和現在的紀錄合在一起，現在的不會不見。</p>
-      <div class="backup-actions">
+      <div class="panel-actions">
         <button type="button" class="btn primary" data-act="merge">合併進來</button>
         <button type="button" class="btn" data-act="cancel">取消</button>
       </div>`;
@@ -92,12 +95,29 @@ function backupHtml(picked) {
   const at = getPref('backupAt', null);
   const last = !canDownload() ? '這裡不能下載檔案，但可以從備份還原。' : at ? `上次備份：${when(at)}。` : '還沒備份過。';
   return `
-    <p class="backup-title">備份</p>
+    <p class="panel-title">備份</p>
     <p class="sync-text">${last}備份是一個檔案，換到別的瀏覽器或裝置時，選「還原」就能把紀錄帶過去。</p>
-    <div class="backup-actions">
+    <div class="panel-actions">
       ${canDownload() ? `<button type="button" class="btn primary" data-act="backup"${hasStats() ? '' : ' disabled'}>下載備份</button>` : ''}
       <button type="button" class="btn" data-act="pick">還原</button>
     </div>`;
+}
+
+// ---------- 離線使用（只有 GitHub Pages 版） ----------
+
+const INSTALL_TEXT = {
+  button: '也可以安裝起來，從主畫面打開，紀錄是同一份。',
+  // iPhone 主畫面上的 App 和 Safari 的資料是分開的；Safari 會清掉一陣子沒打開的網站的資料
+  share:
+    '在分享選單選「加入主畫面」，就能像 App 一樣打開，紀錄也比較不會被 Safari 清掉。不過兩邊的紀錄是分開的，要先在這裡下載備份，再到那邊還原。',
+};
+
+function offlineHtml({ ready, how }) {
+  if (!ready) return '';
+  return `
+    <p class="panel-title">離線使用</p>
+    <p class="sync-text">已經存好了，沒有網路也能用，只有「念出來」要連網。${INSTALL_TEXT[how] || ''}</p>
+    ${how === 'button' ? '<div class="panel-actions"><button type="button" class="btn" data-act="install">安裝</button></div>' : ''}`;
 }
 
 // root 裡要有 #sync-status 按鈕、#sync-panel 和 #backup-file。onRestore：還原之後重畫畫面
@@ -106,6 +126,7 @@ export function mountSyncButton(root, { onRestore }) {
   const panel = root.querySelector('#sync-panel');
   const body = panel.querySelector('.sync-body');
   const backup = panel.querySelector('.backup');
+  const offline = panel.querySelector('.offline');
   const file = panel.querySelector('#backup-file');
   let open = false;
   let picked = null;
@@ -164,9 +185,9 @@ export function mountSyncButton(root, { onRestore }) {
   }
   const ACTIONS = {
     async backup() {
-      const ok = await downloadBackup();
-      show(ok ? '備份檔已經交給瀏覽器下載了。' : '這次沒有存到檔案。');
+      show(SAVED[await downloadBackup()] || '這次沒有存到檔案。');
     },
+    install,
     pick() {
       // 雲端上的紀錄還沒讀回來就合併，會不知道哪些已經有了，次數會重複
       const { status, loaded } = getSyncInfo();
@@ -205,6 +226,11 @@ export function mountSyncButton(root, { onRestore }) {
   onDownloadReady(() => {
     if (open) paintBackup();
   });
+  const paintOffline = () => {
+    offline.innerHTML = offlineHtml(getOfflineInfo());
+  };
+  onOfflineChange(paintOffline);
+  paintOffline();
   // 點面板外面、按 Esc、換頁時收起來
   document.addEventListener('click', (e) => {
     // 按了面板裡的按鈕之後會重畫，那顆按鈕已經不在頁面上，所以看點下去當時的路徑

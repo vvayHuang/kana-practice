@@ -10,6 +10,7 @@ import { SCENE_BY_ID } from './scenes.js';
 import { initSpeech } from './speech.js';
 import { getPref, setPref, onRecord, onStatsChange, today } from './store.js';
 import { initSync } from './sync.js';
+import { initOffline } from './offline.js';
 import { mountSyncButton } from './syncPanel.js';
 import { dueCount } from './review.js';
 import { icons, inkWash, toast } from './ui.js';
@@ -37,6 +38,7 @@ app.innerHTML = `
           <div class="sync-body"></div>
           <div class="backup"></div>
           <p class="backup-note" role="status"></p>
+          <div class="offline"></div>
           <input type="file" id="backup-file" accept=".json,application/json" aria-label="選擇備份檔" hidden />
         </div>
       </div>
@@ -63,7 +65,7 @@ soundBtn.addEventListener('click', () => {
 paintSound();
 initSpeech();
 
-// 右上的練習紀錄按鈕：紀錄存在哪裡、備份和還原。還原之後設定也可能變了，整頁重畫
+// 右上的練習紀錄按鈕：紀錄存在哪裡、備份和還原、離線使用。還原之後設定也可能變了，整頁重畫
 mountSyncButton(app, {
   onRestore: () => {
     paintSound();
@@ -72,6 +74,8 @@ mountSyncButton(app, {
 });
 // 雲端同步（只有在 claude.ai 上打開才有作用）
 initSync();
+// 離線使用（只有 GitHub Pages 版）
+initOffline();
 
 // 簡單的 hash 路由。每個分頁先看熟悉度，再從底部的按鈕進去練習：
 //   #kana 五十音表 → #kana/quiz 練習假名

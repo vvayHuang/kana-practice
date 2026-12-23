@@ -52,6 +52,26 @@ test('選錯檔案：說明原因，紀錄不變', async ({ open }) => {
   expect((await readSaved(page)).stats).toEqual(state.stats);
 });
 
+test('iPhone 主畫面上的 App：備份用分享選單，按取消不算備份過', async ({ open }) => {
+  const init = `
+    Object.defineProperty(navigator, 'standalone', { value: true });
+    navigator.canShare = () => true;
+    navigator.share = async ({ files }) => {
+      if (window.cancel) throw new DOMException('', 'AbortError');
+      window.shared = [files[0].name, JSON.parse(await files[0].text()).app];
+    };`;
+  const page = await open('#kana', { state: saved(kanaStats(2)), init });
+  await openPanel(page);
+  await page.evaluate(() => (window.cancel = true));
+  await act(page, 'backup').click();
+  await expect(note(page)).toHaveText('這次沒有存到檔案。');
+  await expect(page.locator('.backup')).toContainText('還沒備份過');
+  await page.evaluate(() => (window.cancel = false));
+  await act(page, 'backup').click();
+  await expect(note(page)).toHaveText('備份檔已經交給你選的 App 了。');
+  expect(await page.evaluate(() => window.shared)).toEqual(['kana-practice-2026-12-23.json', 'kana-practice']);
+});
+
 // 假的 claude.ai：雲端上已經有另一台裝置的 5 個假名。
 // window.connect() 讓雲端的資料讀進來；window.cloud 是存上去的紀錄，window.files 是下載的檔案
 const other = { stats: kanaStats(5), label: 'iPhone · Safari', lastAt: NOW - DAY };

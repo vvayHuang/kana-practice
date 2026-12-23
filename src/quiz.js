@@ -9,7 +9,7 @@ import { SCENES, SCENE_BY_ID, SCENE_ITEMS, sceneKey } from './scenes.js';
 import { say, canSpeak } from './speech.js';
 import { icons, inkWash } from './ui.js';
 import { answerStamp, resultStamp } from './stamp.js';
-import { canListen, listen, onListenChange } from './listen.js';
+import { canListen, listen, listenNeedsNetwork, onListenChange } from './listen.js';
 import { saidRight } from './said.js';
 import { ROUND, dueQuestions, nextReviewText, practised } from './review.js';
 
@@ -140,6 +140,7 @@ const SAY_NOTE = {
   denied: '麥克風沒有打開，沒辦法聽你念',
   dismissed: '要允許使用麥克風，才能聽你念',
   unavailable: '這裡的語音辨識不支援日文',
+  offline: '連不上語音辨識，要有網路才能聽你念',
   error: '語音辨識出了點問題，再試一次',
 };
 
@@ -552,10 +553,18 @@ export function mountQuiz(root, content, opts = {}) {
           <p class="field-label">題數</p>
           ${seg('length', lengths, lengthOn)}
         </div>
-        ${sentMode && !canSpeak() ? '<p class="range-note">這台裝置沒有日文語音，所以不會出「聽句子」。</p>' : ''}
+        ${sentMode && !canSpeak() ? '<p class="range-note">現在沒有日文語音可以用，所以不會出「聽句子」。</p>' : ''}
         ${saying && hearable ? `<p class="range-note">念出來：按麥克風念出${noun}，念對才過關。會用到麥克風和網路。</p>` : ''}
         ${kanaMode && saying && hearable ? '<p class="range-note">只念一個音比較難聽清楚，念不過的話可以念慢一點、拉長一點。</p>' : ''}
-        ${(wordMode || kanaMode) && !hearable ? '<p class="range-note">這裡沒辦法聽你念，所以沒有「念出來」。用電腦或手機的 Chrome 打開就可以。</p>' : ''}
+        ${
+          (wordMode || kanaMode) && !hearable
+            ? `<p class="range-note">${
+                listenNeedsNetwork()
+                  ? '現在沒有網路，所以沒有「念出來」。'
+                  : '這裡沒辦法聽你念，所以沒有「念出來」。用電腦或手機的 Chrome 打開就可以。'
+              }</p>`
+            : ''
+        }
       </section>
       <div class="sheet start-bar">
         <p class="start-sum">${

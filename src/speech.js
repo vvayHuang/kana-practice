@@ -5,6 +5,7 @@ import { toast } from './ui.js';
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
 let jaVoice = null;
+let localVoice = null; // 存在裝置裡的。有些語音（例如 Chrome 的 Google 日本語）要連網才有聲音，沒有網路時不能用
 let loaded = false;
 let warned = false;
 
@@ -31,6 +32,7 @@ export function initSpeech() {
     if (!voices.length) return;
     loaded = true;
     jaVoice = pickVoice(voices);
+    localVoice = pickVoice(voices.filter((v) => v.localService));
   };
   pick();
   if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', pick);
@@ -43,8 +45,10 @@ function warnOnce(msg) {
   toast(msg);
 }
 
+const voice = () => (navigator.onLine ? jaVoice : localVoice);
+
 // 能不能念日文。語音清單常常晚一點才載入，還不知道的時候先當作可以
-export const canSpeak = () => !!synth && (!loaded || !!jaVoice);
+export const canSpeak = () => !!synth && (!loaded || !!voice());
 
 // force：使用者按了喇叭按鈕，就算關掉自動發音也要念
 export function say(text, { force = false } = {}) {
@@ -53,15 +57,15 @@ export function say(text, { force = false } = {}) {
     warnOnce('這個瀏覽器不支援語音播放');
     return;
   }
-  if (loaded && !jaVoice) {
-    warnOnce('這台裝置沒有日文語音，可以到系統設定加裝「日文」語音');
+  if (!canSpeak()) {
+    warnOnce(jaVoice ? '這台裝置的日文語音要有網路才能用' : '這台裝置沒有日文語音，可以到系統設定加裝「日文」語音');
     return;
   }
   try {
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ja-JP';
-    if (jaVoice) u.voice = jaVoice;
+    if (voice()) u.voice = voice();
     u.rate = 0.85;
     synth.speak(u);
   } catch {

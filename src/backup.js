@@ -32,15 +32,26 @@ export function onDownloadReady(fn) {
   );
 }
 
-// 存成檔案。使用者在 claude.ai 的確認視窗按了取消，或存不了時回傳 false
+const asFile = (text, now) => new File([text], fileName(now), { type: 'application/json' });
+
+// 存成檔案。回傳 'download' 或 'share'；使用者在 claude.ai 的確認視窗或分享選單按了取消，或存不了時回傳 null
 export async function downloadBackup() {
   const now = new Date();
+  let how = 'download';
   const text = JSON.stringify({ app: APP, version: VERSION, savedAt: now.getTime(), ...getBackup() });
   if (downloads) {
     try {
       await downloads.save({ filename: fileName(now), data: text });
     } catch {
-      return false;
+      return null;
+    }
+  } else if (navigator.standalone && navigator.canShare?.({ files: [asFile(text, now)] })) {
+    // iPhone 主畫面上的 App 沒有下載功能，改用分享選單（可以選「儲存到檔案」）
+    try {
+      await navigator.share({ files: [asFile(text, now)] });
+      how = 'share';
+    } catch {
+      return null;
     }
   } else {
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -51,7 +62,7 @@ export async function downloadBackup() {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   setPref('backupAt', now.getTime());
-  return true;
+  return how;
 }
 
 // ---------- 讀取 ----------

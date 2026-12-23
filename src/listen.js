@@ -22,8 +22,13 @@ if (inClaude) {
   );
 }
 
-// 現在能不能聽學習者念。claude.ai 上要等平台回覆，一開始是 false，可以用時會通知
-export const canListen = () => !broken && (inClaude ? !!dictation : !!Native);
+if (typeof window !== 'undefined') ['online', 'offline'].forEach((type) => window.addEventListener(type, notify));
+
+// 現在能不能聽學習者念。claude.ai 上要等平台回覆，一開始是 false，可以用時會通知；沒有網路時也不能用
+const supported = () => !broken && (inClaude ? !!dictation : !!Native);
+export const canListen = () => supported() && navigator.onLine;
+// 只差網路：連上網就能聽
+export const listenNeedsNetwork = () => supported() && !navigator.onLine;
 
 export function onListenChange(fn) {
   watchers.add(fn);
@@ -35,7 +40,7 @@ const LIMIT = 8000; // 一次最多聽 8 秒，沒聲音就停
 // 開始聽一次。一定要在使用者按下按鈕的那一刻直接呼叫，中間不能先 await（平台和瀏覽器都這樣規定）。
 // onText(texts, final)：聽到的話；texts 是幾種可能的寫法，最可能的在前面；final 表示這句話定下來了
 // onEnd(why)：停止了。why：'done' 正常停止、'no-speech' 沒聽到聲音、'denied' 麥克風被擋或不允許、
-//   'dismissed' 沒有回答要不要允許、'unavailable' 不支援日文、'error' 其他問題
+//   'dismissed' 沒有回答要不要允許、'unavailable' 不支援日文、'offline' 沒有網路、'error' 其他問題
 // 回傳 { stop, dispose }：stop 停止聽（之後還會收到 onEnd）；dispose 直接丟掉，不再通知
 export function listen({ onText, onEnd }) {
   let ended = false;
@@ -146,4 +151,5 @@ const NATIVE_ERROR = {
   'service-not-allowed': 'denied',
   'audio-capture': 'denied',
   'language-not-supported': 'unavailable',
+  network: 'offline',
 };

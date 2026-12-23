@@ -8,7 +8,7 @@ import { execSync } from 'node:child_process';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(process.argv[2] || join(root, 'dist-artifact/kana-practice.html'));
 
-execSync('npx vite build', { cwd: root, stdio: 'inherit' });
+execSync('npx vite build --mode artifact', { cwd: root, stdio: 'inherit' });
 
 const html = readFileSync(join(root, 'dist/index.html'), 'utf8');
 const cssPath = html.match(/href="(\/assets\/[^"]+\.css)"/)?.[1];

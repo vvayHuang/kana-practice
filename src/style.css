@@ -440,19 +440,20 @@ button {
   color: var(--ink-3);
 }
 
-/* 備份和還原 */
-.backup {
+/* 備份和還原、離線使用 */
+.backup,
+.offline {
   margin-top: 16px;
 }
 
-.backup-title {
+.panel-title {
   margin: 0 0 4px;
   font-family: var(--font-brush);
   font-size: 16px;
   font-weight: 700;
 }
 
-.backup-actions {
+.panel-actions {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
