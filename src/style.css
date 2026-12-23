@@ -221,7 +221,7 @@ button {
 .tabs-inner {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-auto-columns: minmax(0, 1fr);
   max-width: 360px;
   border: 1px solid var(--on-felt-2);
   border-radius: var(--r);
@@ -277,6 +277,33 @@ button {
 @media (max-width: 560px) {
   .tabs-inner {
     max-width: none;
+  }
+}
+
+/* 窄螢幕：分頁名稱加上「99+」也要放得下 */
+@media (max-width: 420px) {
+  .tabs a {
+    padding: 0;
+  }
+
+  .tab-due > span:first-child {
+    margin-left: 3px;
+    padding: 0 3px;
+  }
+}
+
+@media (max-width: 350px) {
+  .top-inner {
+    gap: 6px;
+  }
+
+  .top-actions {
+    gap: 4px;
+  }
+
+  .tab-due > span:first-child {
+    margin-left: 2px;
+    padding: 0 1px;
   }
 }
 
@@ -345,7 +372,7 @@ button {
   }
 }
 
-/* 點雲按鈕打開的同步清單：一張浮在頁面上的紙條，貼在右上按鈕下方 */
+/* 點練習紀錄按鈕打開的面板：一張浮在頁面上的紙條，貼在右上按鈕下方 */
 .sync-panel {
   position: absolute;
   top: calc(100% + 8px);
@@ -411,6 +438,36 @@ button {
   margin-top: 12px;
   font-size: 13px;
   color: var(--ink-3);
+}
+
+/* 備份和還原 */
+.backup {
+  margin-top: 16px;
+}
+
+.backup-title {
+  margin: 0 0 4px;
+  font-family: var(--font-brush);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.backup-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.backup-note {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.backup-note:empty {
+  display: none;
 }
 
 .device-list {

@@ -247,6 +247,56 @@ export function onStatsChange(fn) {
   return () => remoteListeners.delete(fn);
 }
 
+// ---------- 備份（檔案的讀寫在 backup.js） ----------
+
+// 要存進備份的內容：全部裝置加起來的紀錄、偏好設定
+export function getBackup() {
+  load();
+  recompute();
+  const { backupAt, ...prefs } = state.prefs;
+  return { stats: total, prefs, since: state.since, lastAt: state.lastAt };
+}
+
+// 把備份合併進來，現在的紀錄不會變少。同一題兩邊都有時，次數取多的那一邊，不是相加：
+// 備份裡的答題多半這裡本來就有，相加會重複計算，同一份還原兩次也會變兩倍。
+// 確定是新的（比這裡最後一次還晚）才加上去。最近 5 次照時間合在一起，複習日以最後答題的那一邊為準。
+// 雲端上其他裝置的次數已經算在 total 裡，這台只補上差額。回傳 { before, after } 合併前後總共答過幾題
+export function mergeBackup(b) {
+  const answers = () => Object.values(total).reduce((n, s) => n + s.c + s.w, 0);
+  let before = 0;
+  change(() => {
+    recompute();
+    before = answers();
+    if (!before && b.since) state.since = Math.min(b.since, state.since);
+    for (const [key, s] of Object.entries(b.stats)) {
+      const t = total[key] || { c: 0, w: 0 };
+      const last = lastTime(t.h);
+      const added = (s.h || []).filter((x) => Math.abs(x) > last);
+      const h = mergeRecent(t.h, s.h);
+      const most = (now, theirs, sign) =>
+        Math.max(now + added.filter((x) => x * sign > 0).length, theirs, h.filter((x) => x * sign > 0).length);
+      const c = most(t.c, s.c, 1);
+      const w = most(t.w, s.w, -1);
+      const sameCount = c === t.c && w === t.w;
+      if (sameCount && (!state.stats[key] || String(h) === String(t.h || []))) continue;
+
+      const own = state.stats[key] || (state.stats[key] = { c: 0, w: 0 });
+      own.c += c - t.c;
+      own.w += w - t.w;
+      if (h.length) own.h = h;
+      const plan = added.length ? s : t;
+      if (Number.isInteger(plan.d)) Object.assign(own, { d: plan.d, l: plan.l });
+      if (s.n > 0 && (added.length || !t.n)) Object.assign(own, { n: s.n, t: s.t });
+    }
+    if (b.lastAt > (state.lastAt || 0)) state.lastAt = b.lastAt;
+    state.prefs = { ...b.prefs, ...state.prefs }; // 這裡已經選過的設定不動
+  });
+  recompute();
+  recordListeners.forEach((fn) => fn());
+  remoteListeners.forEach((fn) => fn());
+  return { before, after: answers() };
+}
+
 // ---------- 給 sync.js 用 ----------
 
 export function getDeviceId() {

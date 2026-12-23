@@ -27,14 +27,17 @@ app.innerHTML = `
         </div>
       </nav>
       <div class="top-actions">
-        <button type="button" class="icon-btn sync" id="sync-status" aria-expanded="false" aria-controls="sync-panel" hidden></button>
+        <button type="button" class="icon-btn sync" id="sync-status" aria-expanded="false" aria-controls="sync-panel"></button>
         <button type="button" class="icon-btn" id="sound-toggle"></button>
         <div class="sync-panel" id="sync-panel" role="dialog" aria-labelledby="sync-title" tabindex="-1" hidden>
           <div class="sync-head">
-            <h2 id="sync-title">雲端同步</h2>
+            <h2 id="sync-title">練習紀錄</h2>
             <button type="button" class="icon-btn plain" data-close aria-label="關閉">${icons.close}</button>
           </div>
           <div class="sync-body"></div>
+          <div class="backup"></div>
+          <p class="backup-note" role="status"></p>
+          <input type="file" id="backup-file" accept=".json,application/json" aria-label="選擇備份檔" hidden />
         </div>
       </div>
     </div>
@@ -60,8 +63,14 @@ soundBtn.addEventListener('click', () => {
 paintSound();
 initSpeech();
 
-// 雲端同步（只有在 claude.ai 上打開才會出現）
-mountSyncButton(app);
+// 右上的練習紀錄按鈕：紀錄存在哪裡、備份和還原。還原之後設定也可能變了，整頁重畫
+mountSyncButton(app, {
+  onRestore: () => {
+    paintSound();
+    route();
+  },
+});
+// 雲端同步（只有在 claude.ai 上打開才有作用）
 initSync();
 
 // 簡單的 hash 路由。每個分頁先看熟悉度，再從底部的按鈕進去練習：

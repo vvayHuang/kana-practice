@@ -221,6 +221,11 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 ### Navigation
 - Equal-width tabs in a 1px On Band Muted frame in the ink band, one per learning step (假名, 單字, 句子). The current tab is a paper block with ink text; the others are On Band text and take Band Raised on hover. The tab stays current on its quiz screens too. When something is due for review, the tab name is followed by the number in a 1px outline in the tab's own text colour (99+ at most); it is never crimson, since being due is not a mistake.
 
+### Records panel
+- A button in the band, left of the sound button: an archive box when records live only in the browser, a cloud showing the sync state on claude.ai. It opens a floating slip headed 練習紀錄 that says where the records are kept, lists the devices, and ends with a 備份 section: 下載備份 as the primary button and 還原 as an outline button, side by side.
+- Choosing a file replaces that section with when the backup was made and how many answers it holds, over 合併進來 and 取消. The result, or what is wrong with the file, appears under the buttons in ink, never crimson.
+- Below 420px the tabs lose their side padding so a name with 99+ still fits beside the two buttons.
+
 ### Review slip
 - A slip at the top of a tab page, shown only when something is due today: 今天該複習 N 個 in WenKai 700 at 17px over a 14px note, with a primary 複習 button at the right. The sentence tab gives each kind of question its own row. The button starts the round with the ink entrance and skips the setup.
 
