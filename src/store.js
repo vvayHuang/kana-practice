@@ -63,8 +63,19 @@ function addStats(into, from) {
       t.n = (t.n || 0) + n;
       t.t = (t.t || 0) + ms;
     }
+    if (Array.isArray(s.h)) t.h = mergeRecent(t.h, s.h);
   }
   return into;
+}
+
+// 熟練度只看最近這幾次。每次記成一個數字：答題時間（秒），答錯的是負數，照時間由舊到新排
+const RECENT = 5;
+
+// 幾台裝置的最近幾次合在一起，照時間排好，只留最後幾次。
+// 同一次答題只算一次（幾份紀錄合併過的話，同一次可能出現在兩份裡）
+function mergeRecent(a = [], b = []) {
+  const all = new Set([...a, ...b].filter((x) => Number.isFinite(x) && x !== 0));
+  return [...all].sort((x, y) => Math.abs(x) - Math.abs(y)).slice(-RECENT);
 }
 
 load();
@@ -80,7 +91,8 @@ export const setPref = (k, v) => change(() => (state.prefs[k] = v));
 const recordListeners = new Set();
 const remoteListeners = new Set();
 
-// 每個假名的紀錄：c 答對次數、w 答錯次數、t / n 最近幾次答對花的時間總和（毫秒）和次數。
+// 每個假名的紀錄：c 答對次數、w 答錯次數、h 最近幾次的對錯（見 RECENT）、
+// t / n 最近幾次答對花的時間總和（毫秒）和次數。
 // ms 是這一題從出現到作答花的時間，只有答對時才計入；發呆太久的不算。
 const TIME_WINDOW = 5; // 作答時間只看最近大約 5 次，變快之後很快就會反映出來
 const TIME_CAP = 10000;
@@ -96,6 +108,9 @@ export function record(key, ok, ms) {
     const s = state.stats[key] || (state.stats[key] = { c: 0, w: 0 });
     if (ok) s.c++;
     else s.w++;
+    const h = Array.isArray(s.h) ? s.h : [];
+    const at = Math.max(Math.floor(state.lastAt / 1000), Math.abs(h[h.length - 1] || 0) + 1); // 一定比上一次晚
+    s.h = [...h, ok ? at : -at].slice(-RECENT);
     if (ok && ms > 0 && ms < TIME_IGNORE) {
       let n = Number(s.n) || 0;
       let t = Number(s.t) || 0;
@@ -124,13 +139,34 @@ export function avgTime(key) {
 
 export const isSlow = (key) => avgTime(key) > slowLimit(key);
 
-// new 未練習 / learning 練習中 / weak 常答錯 / good 已熟練
+// 最近 5 次的答對率（0–1）。只看最近，以前錯再多次，練起來了就會變熟練；以前很熟，最近一直錯也會掉下來。
+// 舊版的紀錄只有總次數，不知道最近幾次的對錯：不足 5 次的部分先用以前的平均補上，多練幾次就會換成真的紀錄。
+export function recentRate(key) {
+  const s = total[key];
+  if (!s) return 0;
+  const h = s.h || [];
+  const right = h.filter((x) => x > 0).length;
+  const oldN = Math.max(0, s.c + s.w - h.length);
+  const oldC = Math.min(oldN, Math.max(0, s.c - right));
+  const fill = Math.min(RECENT - h.length, oldN);
+  if (!fill) return right / h.length;
+  return (right * oldN + fill * oldC) / ((h.length + fill) * oldN);
+}
+
+// 最近 5 次答對幾次；總共還沒答超過 5 次，或舊紀錄看不出來時回傳 null
+export function recentRight(key) {
+  const s = total[key];
+  if (!s?.h || s.h.length < RECENT || s.c + s.w <= RECENT) return null;
+  return s.h.filter((x) => x > 0).length;
+}
+
+// new 未練習 / learning 練習中 / weak 常答錯 / good 已熟練，照最近 5 次的答對率分
 // 答對率夠高但想很久才答出來的，還是算「練習中」
 // 只錯過一次還不算「常答錯」，至少錯兩次才算
 export function mastery(key) {
   const s = total[key];
   if (!s) return 'new';
-  const acc = s.c / (s.c + s.w);
+  const acc = recentRate(key);
   if (acc < 0.6 && s.w >= 2) return 'weak';
   if (s.c >= 3 && acc >= 0.8 && !isSlow(key)) return 'good';
   return 'learning';
@@ -140,8 +176,7 @@ export function mastery(key) {
 const WEIGHT = { weak: 4, new: 3, learning: 2, good: 1 };
 // 只錯過一次的假名畫面上標「練習中」，但出題時還是當成不熟的，要多出現
 export function weight(key) {
-  const s = total[key];
-  if (s && s.c / (s.c + s.w) < 0.6) return WEIGHT.weak;
+  if (total[key] && recentRate(key) < 0.6) return WEIGHT.weak;
   return WEIGHT[mastery(key)];
 }
 
@@ -192,6 +227,11 @@ export function subtractOwnStats(done) {
       } else {
         delete s.n;
         delete s.t;
+      }
+      if (Array.isArray(s.h)) {
+        const gone = new Set(Array.isArray(d?.h) ? d.h : []);
+        const left = Math.min(RECENT, s.c + s.w); // 留下來的不會比剩下的次數多
+        s.h = left ? s.h.filter((x) => !gone.has(x)).slice(-left) : [];
       }
       if (s.c + s.w === 0) delete state.stats[key];
     }

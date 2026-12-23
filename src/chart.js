@@ -1,5 +1,5 @@
 import { SECTIONS, ALL, BY_KANA, NOTES, toKatakana, display, keyOf } from './kana.js';
-import { getPref, setPref, mastery, getStat, hasStats, avgTime, isSlow, onStatsChange } from './store.js';
+import { getPref, setPref, mastery, getStat, recentRight, hasStats, avgTime, isSlow, onStatsChange } from './store.js';
 import { savedGroups, itemsIn, scriptsFor, rangeLabel } from './range.js';
 import { say } from './speech.js';
 import { icons } from './ui.js';
@@ -58,6 +58,9 @@ export function renderChart(root) {
     if (!s) return '還沒練習過';
     const avg = avgTime(key);
     const time = avg == null ? '' : `・平均 ${(avg / 1000).toFixed(1)} 秒${isSlow(key) ? '（還不夠快）' : ''}`;
+    // 熟練度看的是最近 5 次，答得多的時候寫出來，才知道為什麼是這個記號
+    const recent = recentRight(key);
+    if (recent != null) return `最近 5 次對 ${recent} 次・總共對 ${s.c}、錯 ${s.w}${time}`;
     return `答對 ${s.c} 次・答錯 ${s.w} 次${time}`;
   }
 

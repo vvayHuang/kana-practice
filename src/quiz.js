@@ -1,9 +1,9 @@
 import { GROUPS, ALL, toKatakana, display, keyOf, confusables, isSmallKana } from './kana.js';
 import { WORDS } from './words.js';
-import { getPref, setPref, record, mastery, getStat, weight, onStatsChange, slowLimit } from './store.js';
+import { getPref, setPref, record, mastery, recentRate, weight, onStatsChange, slowLimit } from './store.js';
 import { DEFAULT_GROUPS, itemsIn, scriptsFor, wordsIn } from './range.js';
 import { entryHTML, markWord } from './entry.js';
-import { sentencesIn, sentenceKey, prepSentence } from './sentences.js';
+import { sentencesIn, sentenceKey, prepSentence, isOrderRight, isUsualOrder } from './sentences.js';
 import { SCENES, SCENE_BY_ID, SCENE_ITEMS, sceneKey } from './scenes.js';
 import { say, canSpeak } from './speech.js';
 import { icons, inkWash } from './ui.js';
@@ -72,15 +72,14 @@ function pickWeighted(qs, n) {
     .map((x) => x.q);
 }
 
-// 常答錯的題目（和五十音表上紅點的標準一樣）。答對幾次、正確率回升後就不算了。
+// 常答錯的題目（和五十音表上紅點的標準一樣）。最近幾次答對了就不算了。
 const isWeak = (q) => mastery(qKey(q)) === 'weak';
 
-// 出題：範圍裡常答錯的一定會出（最多佔一半，錯越多的越優先），剩下的依熟練度加權抽
+// 出題：範圍裡常答錯的一定會出（最多佔一半，最近錯越多的越優先），剩下的依熟練度加權抽
 function pickQuestions(qs, length) {
   if (length === 'all' || qs.length <= length) return qs;
-  const misses = (q) => getStat(qKey(q)).w - getStat(qKey(q)).c;
   const weak = shuffle(qs.filter(isWeak))
-    .sort((a, b) => misses(b) - misses(a))
+    .sort((a, b) => recentRate(qKey(a)) - recentRate(qKey(b)))
     .slice(0, Math.ceil(length / 2));
   const rest = qs.filter((q) => !weak.includes(q));
   return [...weak, ...pickWeighted(rest, length - weak.length)];
@@ -402,7 +401,9 @@ export function mountQuiz(root, content, opts = {}) {
     settle(q, false);
   }
 
-  // 排句子：詞塊放上去、拿回來、檢查
+  // 排句子：詞塊放上去、拿回來、檢查。placedChunks 是目前排好的詞
+  const placedChunks = (q) => q.placed.map((i) => q.bank[i].t);
+
   function place(i) {
     const q = game?.qs[game.i];
     if (screen !== 'play' || game.answered || !q?.bank || q.placed.includes(i)) return;
@@ -422,7 +423,7 @@ export function mountQuiz(root, content, opts = {}) {
     if (screen !== 'play' || game.answered) return;
     const q = game.qs[game.i];
     if (!q.bank || q.placed.length !== q.item.chunks.length) return;
-    settle(q, q.placed.map((i) => q.bank[i].t).join('|') === q.item.chunks.join('|'));
+    settle(q, isOrderRight(q.item, placedChunks(q)));
   }
 
   // 記下這一題答對還是答錯。
@@ -842,13 +843,15 @@ export function mountQuiz(root, content, opts = {}) {
         : `<button type="button" class="listen-btn" data-act="speak">${icons.volume}<span>再聽一次</span></button>`;
     else {
       const left = s.chunks.length - q.placed.length;
+      // 答錯時寫出正確的句子；排法和例句不同但也對的時候，寫出例句的說法
+      const answer = !answered ? '' : !ok ? '正確的句子' : isUsualOrder(s, placedChunks(q)) ? '' : '也對！例句是這樣說的';
       main = `<p class="s-zh big">${s.zh}</p>
         <div class="s-line${answered ? (ok ? ' correct' : ' wrong') : ''}" aria-label="你排的句子">
           ${q.placed.map((bi, k) => chip(q.bank[bi], `data-placed="${k}"`)).join('')}
           ${'<span class="slot" aria-hidden="true"></span>'.repeat(Math.max(0, left))}
           ${answered ? (ok ? RING : STRIKE) : ''}
         </div>
-        ${answered && !ok ? `<p class="s-answer">正確的句子</p>${ja}` : ''}
+        ${answer ? `<p class="s-answer">${answer}</p>${ja}` : ''}
         ${answered ? romaji : '<p class="s-tip">依順序點下面的詞；點上面的詞可以拿回去。</p>'}`;
     }
 

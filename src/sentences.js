@@ -4,6 +4,7 @@
 import { BY_KANA, toHiragana } from './kana.js';
 import { WORDS } from './words.js';
 import { wordsIn } from './range.js';
+import { ORDERS } from './orders.js';
 
 const END = /[。！？]$/;
 const MACRON = { a: 'ā', i: 'ī', u: 'ū', e: 'ē', o: 'ō' };
@@ -96,6 +97,18 @@ export const SENTENCES = WORDS.filter((w) => w.dict?.ex).map((w) => {
 });
 
 export const sentenceKey = (s) => `sent:${s.id}`;
+
+// 排句子：排好的詞塊和例句的順序一模一樣
+export const isUsualOrder = (s, placed) => placed.join(' ') === s.chunks.join(' ');
+// 排得對不對：例句的順序，或 orders.js 裡列的其他排法
+export const isOrderRight = (s, placed) => isUsualOrder(s, placed) || !!ORDERS[s.id]?.includes(placed.join(' '));
+
+// 開發時提醒：改了 dict.js 的例句，orders.js 的排法也要跟著改
+if (import.meta.env?.DEV) {
+  const byId = new Map(SENTENCES.map((s) => [s.id, s.chunks.join(' ')]));
+  const stale = Object.keys(ORDERS).filter((id) => !ORDERS[id].includes(byId.get(id)));
+  if (stale.length) console.warn(`orders.js 這些單字的排法和例句對不起來：${stale.join('、')}`);
+}
 
 // 範圍裡的句子：單字本裡那些單字（用已選的假名就能寫出來）的例句
 export function sentencesIn(groups) {
