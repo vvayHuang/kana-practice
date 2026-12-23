@@ -16,6 +16,7 @@ export function renderWordbook(root) {
     cls: 'wordbook',
     filterPref: 'bookFilter',
     unit: '個',
+    review: ['word'],
     load() {
       const groups = savedGroups();
       const items = wordsIn(groups);

@@ -9,6 +9,7 @@ import { say, canSpeak } from './speech.js';
 import { icons, inkWash } from './ui.js';
 import { canListen, listen, onListenChange } from './listen.js';
 import { saidRight } from './said.js';
+import { ROUND, dueQuestions, nextReviewText, practised } from './review.js';
 
 const MODES = { k2r: '看假名 選拼音', r2k: '看拼音 選假名', say: '念出來' };
 const WORD_MODES = { read: '單字→拼音', mean: '單字→意思', pick: '意思→單字', say: '念出來' };
@@ -225,6 +226,7 @@ function resultMessage(pct, kind) {
 
 // content：'kana' 練假名（假名分頁），'word' 練單字（單字分頁），'sentence' 練例句、'scene' 練情境題（句子分頁）
 // opts.scene：從某個情境的頁面進來時，只先選那個情境
+// opts.review：到期複習，不經過設定，直接從今天該複習的題目開始（題型用上次選的）
 export function mountQuiz(root, content, opts = {}) {
   const el = document.createElement('div');
   el.className = 'quiz';
@@ -258,6 +260,24 @@ export function mountQuiz(root, content, opts = {}) {
     setPref('quizLength', cfg.length);
   };
 
+  // 練完或離開時回到哪裡
+  const back = {
+    kana: { href: '#kana', text: '回到五十音表' },
+    word: { href: '#words', text: '回到單字本' },
+    sentence: { href: '#sentences', text: '回到句子列表' },
+    scene: opts.scene
+      ? { href: `#scenes/${opts.scene}`, text: `回到${SCENE_BY_ID[opts.scene].name}` }
+      : { href: '#sentences', text: '回到句子' },
+  }[content];
+
+  // 目前的題型。這裡聽不到學習者念時，不出「念出來」
+  const playMode = () => {
+    if (content === 'scene') return 'scene';
+    if (content === 'sentence') return cfg.sentMode;
+    if (content === 'word') return cfg.wordMode === 'say' && !canListen() ? 'read' : cfg.wordMode;
+    return cfg.mode === 'say' && !canListen() ? 'k2r' : cfg.mode;
+  };
+
   const selectedItems = () => itemsIn(cfg.groups);
   // 只用已選範圍裡的假名就能寫出來的單字
   const selectedWords = () => wordsIn(cfg.groups, scriptsFor(cfg.script));
@@ -266,22 +286,20 @@ export function mountQuiz(root, content, opts = {}) {
   function cfgQuestions() {
     if (cfg.content === 'scene') {
       const list = SCENE_ITEMS.filter((q) => cfg.scenes.has(q.scene));
-      return { qs: list.map((item) => ({ item })), pool: list, mode: 'scene', ready: list.length > 0 };
+      return { qs: list.map((item) => ({ item })), pool: list, mode: playMode(), ready: list.length > 0 };
     }
     if (cfg.content === 'sentence') {
       const list = sentencesIn(cfg.groups);
-      return { qs: list.map((item) => ({ item })), pool: list, mode: cfg.sentMode, ready: list.length >= WORD_MIN };
+      return { qs: list.map((item) => ({ item })), pool: list, mode: playMode(), ready: list.length >= WORD_MIN };
     }
     if (cfg.content === 'word') {
       const words = selectedWords();
       const qs = words.map((item) => ({ item, script: item.script }));
-      const mode = cfg.wordMode === 'say' && !canListen() ? 'read' : cfg.wordMode;
-      return { qs, pool: words, mode, ready: words.length >= WORD_MIN };
+      return { qs, pool: words, mode: playMode(), ready: words.length >= WORD_MIN };
     }
     const items = selectedItems();
     const qs = items.flatMap((item) => scriptsFor(cfg.script).map((script) => ({ item, script })));
-    const mode = cfg.mode === 'say' && !canListen() ? 'k2r' : cfg.mode;
-    return { qs, pool: items, mode, ready: items.length > 0 };
+    return { qs, pool: items, mode: playMode(), ready: items.length > 0 };
   }
 
   // 準備一題：假名、單字是四個選項；句子題由 sentences.js 決定題型，排句子是一組詞塊
@@ -328,6 +346,8 @@ export function mountQuiz(root, content, opts = {}) {
     const { qs, pool, mode, ready } = cfgQuestions();
     if (ready) start(pickQuestions(qs, cfg.length), pool, mode);
   }
+
+  const startReview = () => start(dueQuestions(content).slice(0, ROUND), practised(content), playMode());
 
   // 開始一輪時墨水進場：墨從按下的按鈕暈開蓋滿畫面，退掉時第一題像墨滲進紙裡一樣浮出來。
   // 墨還蓋著的時候離開了這一頁，就不開始。
@@ -515,14 +535,6 @@ export function mountQuiz(root, content, opts = {}) {
     };
     const count = lengthOn === 'all' ? total : lengthOn;
 
-    const back = {
-      kana: { href: '#kana', text: '回到五十音表' },
-      word: { href: '#words', text: '回到單字本' },
-      sentence: { href: '#sentences', text: '回到句子列表' },
-      scene: opts.scene
-        ? { href: `#scenes/${opts.scene}`, text: `回到${SCENE_BY_ID[opts.scene].name}` }
-        : { href: '#sentences', text: '回到句子' },
-    }[cfg.content];
     // 情境題不用選假名的範圍，改成選要練哪些情境
     const scenePick = (x) => `<button type="button" class="row-pick" data-scene="${x.id}" aria-pressed="${cfg.scenes.has(x.id)}">
         <span class="rp-scene">${x.name}</span>
@@ -916,6 +928,18 @@ export function mountQuiz(root, content, opts = {}) {
     const missed = new Set(misses.map(qKey));
     const slows = uniqBy(game.slow, qKey).filter((q) => !missed.has(qKey(q)));
     const noun = NOUN[kind];
+    // 複習：答錯的今天還要再答對一次；其他還沒複習到的可以繼續
+    const due = opts.review ? dueQuestions(content) : [];
+    const rest = due.filter((q) => !missed.has(q.key)).length;
+    const reviewNote = !opts.review
+      ? ''
+      : `<p class="review-note">${
+          rest
+            ? `今天還有 ${rest} ${kind === 'scene' ? '題' : '個'}沒複習到。`
+            : due.length
+              ? '答錯的再答對一次，今天的複習就做完了。'
+              : `今天該複習的都做完了。${nextReviewText(content)}`
+        }</p>`;
     // 句子一列一句：日文和中文
     const sentList = (qs) => `<ul class="miss-sent">
       ${qs.map((q) => `<li><span class="s-ja" lang="ja">${q.item.ja}</span><span class="s-zh">${q.item.zh}</span></li>`).join('')}
@@ -942,15 +966,24 @@ export function mountQuiz(root, content, opts = {}) {
     el.innerHTML = `
       <section class="sheet result">
         ${resultStamp(pct)}
-        <h2 class="sheet-title">測驗完成</h2>
+        <h2 class="sheet-title">${!opts.review ? '測驗完成' : due.length ? '這一輪做完了' : '複習完成'}</h2>
         <p class="score" aria-label="答對 ${game.score} 題，共 ${n} 題">${game.score}<small> / ${n}</small></p>
         <p class="msg">${resultMessage(pct, kind)}</p>
+        ${reviewNote}
         ${misses.length ? `<h3><i class="dot weak"></i>答錯的${noun}</h3>${kanaList(misses)}` : ''}
         ${slows.length ? `<h3><i class="dot learning"></i>答對但想比較久的${noun}</h3>${kanaList(slows)}<p class="result-note">多練幾次、答得更快就算熟練了。</p>` : ''}
         <div class="actions">
           ${misses.length ? '<button type="button" class="btn primary" data-act="retry-miss">再練一次答錯的</button>' : ''}
-          <button type="button" class="btn ${misses.length ? '' : 'primary'}" data-act="again">再來一輪</button>
-          <button type="button" class="btn ghost" data-act="setup">回到設定</button>
+          ${
+            !opts.review || rest
+              ? `<button type="button" class="btn ${misses.length ? '' : 'primary'}" data-act="again">${opts.review ? '繼續複習' : '再來一輪'}</button>`
+              : ''
+          }
+          ${
+            opts.review
+              ? `<a class="btn ${misses.length || rest ? 'ghost' : 'primary'}" href="${back.href}">${back.text}</a>`
+              : '<button type="button" class="btn ghost" data-act="setup">回到設定</button>'
+          }
         </div>
       </section>`;
   }
@@ -1026,7 +1059,7 @@ export function mountQuiz(root, content, opts = {}) {
           }
           return;
         case 'speak-ex': return q?.item.dict && say(q.item.dict.ex, { force: true });
-        case 'again': return inkStart(t, startFromCfg);
+        case 'again': return inkStart(t, opts.review ? startReview : startFromCfg);
         case 'retry-miss': {
           // 句子題沿用原本的題型
           const qs = uniqBy(game.mistakes, qKey).map(({ item, script, mode }) => ({ item, script, mode }));
@@ -1037,6 +1070,11 @@ export function mountQuiz(root, content, opts = {}) {
         case 'say-skip': return giveUp();
         case 'quit':
         case 'setup':
+          // 複習沒有設定畫面，直接回到分頁
+          if (opts.review) {
+            location.hash = back.href;
+            return;
+          }
           clearTimeout(timer);
           stopHearing();
           screen = 'setup';
@@ -1087,7 +1125,10 @@ export function mountQuiz(root, content, opts = {}) {
     if (screen === 'setup' && (cfg.content === 'word' || cfg.content === 'kana')) draw();
   });
 
-  draw();
+  if (opts.review) {
+    startReview();
+    el.querySelector('.prompt')?.classList.add('ink-in');
+  } else draw();
   return () => {
     clearTimeout(timer);
     stopHearing();

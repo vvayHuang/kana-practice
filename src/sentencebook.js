@@ -14,6 +14,7 @@ export function renderSentencebook(root) {
     cls: 'sentencebook',
     filterPref: 'sentFilter',
     unit: '句',
+    review: ['scene', 'sentence'],
     prefixHTML: sceneCardsHTML,
     load() {
       const groups = savedGroups();

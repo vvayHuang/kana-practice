@@ -6,10 +6,11 @@ import { renderSentencebook } from './sentencebook.js';
 import { renderScene } from './scenebook.js';
 import { SCENE_BY_ID } from './scenes.js';
 import { initSpeech } from './speech.js';
-import { getPref, setPref } from './store.js';
+import { getPref, setPref, onRecord, onStatsChange, today } from './store.js';
 import { initSync } from './sync.js';
 import { mountSyncButton } from './syncPanel.js';
-import { icons, toast } from './ui.js';
+import { dueCount } from './review.js';
+import { icons, inkWash, toast } from './ui.js';
 
 const app = document.getElementById('app');
 app.innerHTML = `
@@ -18,9 +19,9 @@ app.innerHTML = `
       <h1 class="vh" lang="ja">かな練習帳</h1>
       <nav class="tabs" aria-label="主要功能">
         <div class="tabs-inner">
-          <a href="#kana" data-route="kana">假名</a>
-          <a href="#words" data-route="words">單字</a>
-          <a href="#sentences" data-route="sentences">句子</a>
+          <a href="#kana" data-route="kana">假名<span class="tab-due"></span></a>
+          <a href="#words" data-route="words">單字<span class="tab-due"></span></a>
+          <a href="#sentences" data-route="sentences">句子<span class="tab-due"></span></a>
         </div>
       </nav>
       <div class="top-actions">
@@ -65,6 +66,7 @@ initSync();
 //   #kana 五十音表 → #kana/quiz 練習假名
 //   #words 單字本 → #words/quiz 練習單字
 //   #sentences 情境題的卡片和單字的例句 → #sentences/quiz 練習例句、#scenes/quiz 練習情境題
+//   #kana/review、#words/review、#sentences/review、#scenes/review 今天該複習的題目
 //   #scenes/greet 一個情境的題目 → #scenes/greet/quiz 練習這個情境（都算在句子分頁）
 const ROUTES = {
   kana: (v) => renderChart(v),
@@ -74,7 +76,18 @@ const ROUTES = {
   sentences: (v) => renderSentencebook(v),
   'sentences/quiz': (v) => mountQuiz(v, 'sentence'),
   'scenes/quiz': (v) => mountQuiz(v, 'scene'),
+  'kana/review': (v) => mountReview(v, 'kana', '#kana'),
+  'words/review': (v) => mountReview(v, 'word', '#words'),
+  'sentences/review': (v) => mountReview(v, 'sentence', '#sentences'),
+  'scenes/review': (v) => mountReview(v, 'scene', '#sentences'),
 };
+
+// 沒有該複習的（例如做完後重新整理），就回到分頁
+function mountReview(v, content, home) {
+  if (dueCount(content)) return mountQuiz(v, content, { review: true });
+  location.replace(home);
+  return null;
+}
 
 // 一個情境的網址：#scenes/代號，後面加 /quiz 是練習
 function sceneRoute(h) {
@@ -92,6 +105,19 @@ function resolve(hash) {
   const name = h === 'quiz' ? (getPref('quizContent', 'kana') === 'word' ? 'words/quiz' : 'kana/quiz') : 'kana';
   return [name, ROUTES[name]];
 }
+
+// 分頁名稱旁邊標出今天該複習幾題，不用一頁一頁點開看
+const TAB_CONTENT = { kana: ['kana'], words: ['word'], sentences: ['scene', 'sentence'] };
+function paintDue() {
+  document.querySelectorAll('[data-route]').forEach((a) => {
+    const n = TAB_CONTENT[a.dataset.route].reduce((sum, c) => sum + dueCount(c), 0);
+    a.querySelector('.tab-due').innerHTML = n
+      ? `<span aria-hidden="true">${n > 99 ? '99+' : n}</span><span class="vh">，今天該複習 ${n} 題</span>`
+      : '';
+  });
+}
+onRecord(paintDue);
+onStatsChange(paintDue);
 
 const view = document.getElementById('view');
 let cleanup = null;
@@ -114,7 +140,24 @@ function route() {
   view.innerHTML = '';
   cleanup = mount(view);
   window.scrollTo(0, 0);
+  paintDue();
 }
+
+// 開始複習的按鈕是連結，換頁前先讓墨從按鈕暈開
+app.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-ink]');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  inkWash(a, () => (location.hash = a.hash));
+});
+
+// 隔天才切回來：該複習的題目變了，重畫一次（作答到一半不打斷）
+let day = today();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || today() === day || document.body.classList.contains('is-playing')) return;
+  day = today();
+  route();
+});
 
 window.addEventListener('hashchange', route);
 route();

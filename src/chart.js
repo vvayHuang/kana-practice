@@ -1,6 +1,7 @@
 import { SECTIONS, ALL, BY_KANA, NOTES, toKatakana, display, keyOf } from './kana.js';
 import { getPref, setPref, mastery, getStat, recentRight, hasStats, avgTime, isSlow, onStatsChange } from './store.js';
 import { savedGroups, itemsIn, scriptsFor, rangeLabel } from './range.js';
+import { reviewCardHTML } from './review.js';
 import { say } from './speech.js';
 import { icons } from './ui.js';
 
@@ -115,6 +116,7 @@ export function renderChart(root) {
     const showRomaji = getPref('showRomaji', true);
     el.classList.toggle('hide-romaji', !showRomaji);
     el.innerHTML = `
+      ${reviewCardHTML(['kana'])}
       ${
         hasStats()
           ? ''
@@ -199,7 +201,9 @@ export function renderChart(root) {
       b.classList.add(`m-${mastery(keyOf(BY_KANA[b.dataset.kana], script))}`);
       b.setAttribute('aria-label', cellLabel(BY_KANA[b.dataset.kana]));
     });
+    el.querySelector('.review-card')?.remove();
     if (hasStats()) el.querySelector('.start-card:not(.next-step)')?.remove();
+    el.insertAdjacentHTML('afterbegin', reviewCardHTML(['kana']));
     paintBar();
     const stat = el.querySelector('.d-stat');
     if (selected && stat) stat.textContent = statText(selected);

@@ -219,7 +219,10 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 - Things that sit on the page as a separate piece of paper (the first-visit note, the feedback line, the floating bars) take a 1.5px ink border in the light theme, since paper on paper would otherwise vanish.
 
 ### Navigation
-- Equal-width tabs in a 1px On Band Muted frame in the ink band, one per learning step (假名, 單字, 句子). The current tab is a paper block with ink text; the others are On Band text and take Band Raised on hover. The tab stays current on its quiz screens too.
+- Equal-width tabs in a 1px On Band Muted frame in the ink band, one per learning step (假名, 單字, 句子). The current tab is a paper block with ink text; the others are On Band text and take Band Raised on hover. The tab stays current on its quiz screens too. When something is due for review, the tab name is followed by the number in a 1px outline in the tab's own text colour (99+ at most); it is never crimson, since being due is not a mistake.
+
+### Review slip
+- A slip at the top of a tab page, shown only when something is due today: 今天該複習 N 個 in WenKai 700 at 17px over a 14px note, with a primary 複習 button at the right. The sentence tab gives each kind of question its own row. The button starts the round with the ink entrance and skips the setup.
 
 ### Word book row
 - A ruled list inside a 1.5px ink frame, one 52px row per word: mastery mark in a 14px column at the left (nothing for not yet practised), the word in Klee One at 22px with its romaji, and the meaning right-aligned. Tapping a row plays the word and opens its dictionary entry under it; the open row takes a 2.5px ink frame, like the selected cell on the chart. The sentence list uses the same row with the sentence in Klee One at 17px over its meaning.
@@ -253,7 +256,7 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 - The speaker button stays hidden until the question is answered, so the learner cannot listen and copy. Speaking questions record no answer time.
 
 ### Ink entrance
-- Starting a round (開始測驗, 再來一輪, 再練一次答錯的) spreads ink out of the pressed button until it covers the screen, swaps to the first question underneath, then lets the ink fade away while the question soaks in from a 6px blur.
+- Starting a round (開始測驗, 再來一輪, 再練一次答錯的, 複習, 繼續複習) spreads ink out of the pressed button until it covers the screen, swaps to the first question underneath, then lets the ink fade away while the question soaks in from a 6px blur.
 - The ink is three soft-edged drops (solid to 70% of the radius, feathered beyond), the second and third a little off centre and 40ms and 70ms late, so the edge is never a perfect circle. Each drop is a 200px circle scaled up with a transform rather than a screen-sized circle, which keeps it smooth on phones.
 - Timing: the drops seep slowly out of the button, then spread (460ms, ease-in-out); the ink fades over 380ms; the question soaks in over 0.5s. The question is readable after about 0.65s, and answer time is measured from when the ink starts to fade.
 - Taps are blocked while the ink covers the screen. Under reduced motion there is no ink; the question just appears.

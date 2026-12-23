@@ -2,6 +2,7 @@
 // 上面是說明、熟練度統計和篩選，下面一列一個項目，點一下聽發音、展開解釋；最下面是開始練習的紙條。
 
 import { getPref, setPref, mastery, onStatsChange } from './store.js';
+import { reviewCardHTML } from './review.js';
 import { say } from './speech.js';
 
 const FILTERS = { all: '全部', weak: '常答錯', learning: '練習中', new: '還沒練' };
@@ -17,6 +18,7 @@ const LEVEL = { good: '已熟練', learning: '練習中', weak: '常答錯', new
 //   rowHTML(x)    一列裡的內容；detailHTML(x) 點開後的解釋
 //   speakText(x)  點開時念的文字；exText(x, which) 解釋裡的喇叭按鈕念的文字（which 是按鈕的 data-say）
 //   empty         { none, weak, learning, new }：沒有東西可列時的說明
+//   review        最上面要提醒哪幾種到期複習（可省略），例如 ['word']
 //   barHTML(counts, total) 底部紙條；nextHTML() 最上面的下一步提醒、prefixHTML() 清單前面的其他內容（都可省略）
 export function renderBook(root, o) {
   const el = document.createElement('div');
@@ -70,6 +72,7 @@ export function renderBook(root, o) {
     el.classList.toggle('single', sections.length <= 1);
 
     el.innerHTML = `
+      ${reviewCardHTML(o.review || [])}
       ${o.nextHTML?.() || ''}
       ${o.prefixHTML?.() || ''}
       <section class="sheet w-top">

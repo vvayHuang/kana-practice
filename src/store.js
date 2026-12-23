@@ -7,7 +7,8 @@
 
 const KEY = 'kana-practice:v1';
 // lastAt：這台裝置最後一次答題的時間，只用來在同步清單上顯示「最後練習」
-let state = { stats: {}, prefs: {}, device: null, lastAt: null };
+// since：這台裝置第一次打開有「到期複習」的版本是哪一天，用來安排舊紀錄的複習日（見 dueDay）
+let state = { stats: {}, prefs: {}, device: null, lastAt: null, since: null };
 let others = {}; // 其他裝置的次數加總（由 sync.js 填入）
 let total = {}; // 畫面上用的：這台裝置 + 其他裝置
 
@@ -21,6 +22,7 @@ function load() {
         prefs: saved.prefs || {},
         device: saved.device || state.device,
         lastAt: Number.isFinite(saved.lastAt) ? saved.lastAt : null,
+        since: Number.isInteger(saved.since) ? saved.since : state.since,
       };
     }
   } catch {
@@ -63,6 +65,11 @@ function addStats(into, from) {
       t.n = (t.n || 0) + n;
       t.t = (t.t || 0) + ms;
     }
+    // 複習的安排以最後答題的那台為準
+    if (Number.isInteger(s.d) && lastTime(s.h) > lastTime(t.h)) {
+      t.d = s.d;
+      t.l = Number.isInteger(s.l) ? s.l : -1;
+    }
     if (Array.isArray(s.h)) t.h = mergeRecent(t.h, s.h);
   }
   return into;
@@ -78,7 +85,20 @@ function mergeRecent(a = [], b = []) {
   return [...all].sort((x, y) => Math.abs(x) - Math.abs(y)).slice(-RECENT);
 }
 
+const lastTime = (h) => (Array.isArray(h) && Math.abs(Number(h[h.length - 1]))) || 0;
+
+// ---------- 日期 ----------
+
+// 今天是第幾天（這台裝置的時區）。一天從凌晨 4 點算起，熬夜練習還算同一天
+const DAY = 86400000;
+const DAY_START = 4 * 3600000;
+export function today() {
+  const now = new Date();
+  return Math.floor((now.getTime() - now.getTimezoneOffset() * 60000 - DAY_START) / DAY);
+}
+
 load();
+if (state.since === null) change(() => (state.since = state.since ?? today()));
 recompute();
 
 // ---------- 偏好設定（只存在這台裝置） ----------
@@ -92,7 +112,7 @@ const recordListeners = new Set();
 const remoteListeners = new Set();
 
 // 每個假名的紀錄：c 答對次數、w 答錯次數、h 最近幾次的對錯（見 RECENT）、
-// t / n 最近幾次答對花的時間總和（毫秒）和次數。
+// t / n 最近幾次答對花的時間總和（毫秒）和次數、d 哪一天該複習、l 複習到第幾階（見 STEPS）。
 // ms 是這一題從出現到作答花的時間，只有答對時才計入；發呆太久的不算。
 const TIME_WINDOW = 5; // 作答時間只看最近大約 5 次，變快之後很快就會反映出來
 const TIME_CAP = 10000;
@@ -104,13 +124,17 @@ export const slowLimit = (key) =>
 
 export function record(key, ok, ms) {
   change(() => {
+    recompute(); // 別的分頁可能剛存了新的紀錄
+    const before = total[key];
+    const plan = nextPlan(key, ok, ms > slowLimit(key));
     state.lastAt = Date.now();
     const s = state.stats[key] || (state.stats[key] = { c: 0, w: 0 });
     if (ok) s.c++;
     else s.w++;
     const h = Array.isArray(s.h) ? s.h : [];
-    const at = Math.max(Math.floor(state.lastAt / 1000), Math.abs(h[h.length - 1] || 0) + 1); // 一定比上一次晚
+    const at = Math.max(Math.floor(state.lastAt / 1000), lastTime(before?.h) + 1); // 一定比上一次晚
     s.h = [...h, ok ? at : -at].slice(-RECENT);
+    Object.assign(s, plan);
     if (ok && ms > 0 && ms < TIME_IGNORE) {
       let n = Number(s.n) || 0;
       let t = Number(s.t) || 0;
@@ -172,12 +196,49 @@ export function mastery(key) {
   return 'learning';
 }
 
+// ---------- 到期複習 ----------
+
+// 每次到期都答對，就隔更久再複習：1 天、3 天、7 天……最久 60 天。
+const STEPS = [1, 3, 7, 14, 30, 60];
+const MAX_WAIT = STEPS[STEPS.length - 1];
+
+// 已經排好的複習日；沒有排過（舊紀錄），或日期遠得不合理（裝置時間曾經不對）時回傳 null
+const planned = (s) => (Number.isInteger(s?.d) && s.d <= today() + MAX_WAIT ? s.d : null);
+
+// 答完一題之後，下次該哪一天複習
+function nextPlan(key, ok, slow) {
+  const s = total[key];
+  const day = today();
+  // 答錯：今天就要再答對一次，間隔從頭算
+  if (!ok) return { l: -1, d: day };
+  const d = planned(s);
+  // 還沒到期就先練到：照原本的日子複習，同一天連答好幾次不會一直往後延
+  if (d !== null && d > day) return { l: s.l, d };
+  // 沒排過的舊紀錄，已經熟練的從第二階開始
+  const l = d !== null ? s.l : mastery(key) === 'good' ? 0 : -1;
+  // 答對但想很久的，留在同一階
+  const next = Math.min(Math.max(slow ? l : l + 1, 0), STEPS.length - 1);
+  return { l: next, d: day + STEPS[next] };
+}
+
+// 哪一天該複習；沒練過的回傳 null。
+// 舊紀錄不知道上次是哪天練的，分散在更新後的兩週內複習，才不會同一天全部到期
+const SPREAD = 14;
+export function dueDay(key) {
+  const s = total[key];
+  if (!s) return null;
+  return planned(s) ?? state.since + ([...key].reduce((n, ch) => (n * 31 + ch.codePointAt(0)) % 9973, 7) % SPREAD);
+}
+
+export const isDue = (key) => !!total[key] && dueDay(key) <= today();
+
 // 出題權重：越不熟的假名越常出現
 const WEIGHT = { weak: 4, new: 3, learning: 2, good: 1 };
 // 只錯過一次的假名畫面上標「練習中」，但出題時還是當成不熟的，要多出現
 export function weight(key) {
   if (total[key] && recentRate(key) < 0.6) return WEIGHT.weak;
-  return WEIGHT[mastery(key)];
+  const w = WEIGHT[mastery(key)];
+  return isDue(key) ? Math.max(w, WEIGHT.new) : w; // 該複習的，就算已經熟練也要多出現
 }
 
 // 其他裝置的紀錄更新時通知畫面重畫，回傳取消訂閱的函式

@@ -247,6 +247,21 @@ button {
   color: var(--ink);
 }
 
+/* 今天該複習幾題：框線的小數字，跟著分頁的字色 */
+.tab-due > span:first-child {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 5px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: var(--r);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
 @media (hover: hover) {
   .tabs a:not([aria-current='page']):hover {
     background: var(--felt-2);
@@ -648,6 +663,33 @@ button {
 
 .start-card.next-step .link-btn {
   flex: none;
+}
+
+/* 今天該複習的：一種練習一列，左邊幾題、右邊開始 */
+.start-card.review-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 10px 10px 16px;
+}
+
+.rv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rv-row p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.rv-row b {
+  display: block;
+  font-family: var(--font-brush);
+  font-size: 17px;
+  color: var(--ink);
 }
 
 .toolbar {
@@ -2541,6 +2583,12 @@ body.is-playing .wrap {
   font-weight: 700;
 }
 
+.review-note {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
 .result-note {
   margin: 8px 0 0;
   font-size: 14px;
@@ -2660,7 +2708,7 @@ body.is-playing .wrap {
   }
 
   .book > .w-top,
-  .book > .next-step,
+  .book > .start-card,
   .book > .sc-top,
   .book.single > .w-col {
     grid-column: 1 / -1;
