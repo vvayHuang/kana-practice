@@ -81,6 +81,7 @@ export function renderChart(root) {
       </div>
       <button type="button" class="icon-btn ink" data-act="speak" aria-label="播放發音">${icons.volume}</button>
       <button type="button" class="icon-btn plain" data-act="close" aria-label="關閉">${icons.close}</button>
+      <a class="btn d-write" href="#kana/write/${encodeURIComponent(c.kana)}">${icons.pen} 練習寫 <span lang="ja">${conv(c.kana)}</span></a>
     </div>`;
   }
 
@@ -137,7 +138,7 @@ export function renderChart(root) {
         </div>
         <label class="check"><input type="checkbox" data-act="romaji" ${showRomaji ? 'checked' : ''} /> 顯示拼音</label>
       </div>
-      <p class="hint">點一下假名就能聽發音。做完測驗後，格子左下角會標出熟練度：</p>
+      <p class="hint">點一下假名可以聽發音、練習寫。做完測驗後，格子左下角會標出熟練度：</p>
       <div class="legend">
         <span><i class="dot good"></i>已熟練</span>
         <span><i class="dot learning"></i>練習中（含答對但較慢）</span>

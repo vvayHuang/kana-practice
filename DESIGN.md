@@ -172,7 +172,7 @@ At night the page becomes a dark desk (#0f131d) with slightly lighter sheets (#2
 - **Control** (WenKai 700, 15px): segments. **Label** (system 600, 14px): hints, counts. Nothing smaller than 12px, and 12px only for romaji inside chart cells and column heads.
 
 ### Named Rules
-**The Model Hand Rule.** Kana is always set in Klee One at weight 600. Never substitute a Mincho or Gothic face for kana a learner is meant to copy.
+**The Model Hand Rule.** Kana is always set in Klee One at weight 600. Never substitute a Mincho or Gothic face for kana a learner is meant to copy. The writing cell is the one place that uses no font: its model is drawn from the stroke data the learner is judged against, which has the same textbook shapes.
 
 ## Layout
 
@@ -237,6 +237,13 @@ Corners are 2px everywhere. The only round shapes are the two mastery marks (a s
 
 ### Practice cell
 - A square with dashed horizontal and vertical centre guides. In the chart it holds a kana, its romaji at the bottom edge, and a mastery mark in the bottom left corner, never the top right where ゛ and ゜ are written: solid dot for mastered, ring for practising, crimson cross for often missed.
+
+### Writing page
+- One phone screen, no scrolling: back link and the 描著寫／自己寫 segment, the romaji at 30px, the writing cell, a status line, 看筆順 and 重寫 as outline buttons, and a floating bar with 上一個 and 下一個. The cell takes the height that is left, 220 to 480px, in a 1.5px ink frame with dashed guides; 拗音 get two cells with the small kana at the lower left.
+- The model is an 8-unit line in Rule (a cell is 109 units), the learner's own ink a 5.5-unit line on top, so the two can be compared. The stroke to write next has an ink dot where it starts, a dashed centre line and an arrowhead. In 自己寫 this guide appears only after two misses on the same stroke.
+- A wrong stroke turns Correction Crimson and fades in 0.7s, and the status line says in crimson what was wrong. A kana finished without a miss gets the よくできました stamp beside the romaji.
+- 看筆順 hides the learner's ink and draws the strokes one after another with their numbers in small sans; touching the cell stops it. Under reduced motion all strokes and numbers appear at once.
+- The kana slip on the chart leads here with a full-width outline button, 練習寫, under its other contents.
 
 ### Beats (促音・長音)
 - The last section of the chart, full width; from 1000px its two lessons sit side by side. Each lesson has the mark in 52px practice cells (small kana sit at the lower left, as on manuscript paper) beside a WenKai 700 title at 17px, then the explanation at 15px, then a ruled two-column table in a 1.5px ink frame: the word without the beat on the left, with it on the right, in Klee One at 22px over its romaji and meaning. Tapping a word plays it.

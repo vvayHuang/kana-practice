@@ -1022,6 +1022,239 @@ button {
   color: var(--ink-2);
 }
 
+/* ---------- 描字 ---------- */
+
+/* 整頁盡量剛好一個螢幕高，寫字的時候不用捲動；格子用掉剩下的高度 */
+.write {
+  --cell: clamp(220px, min(100vw - 32px, 100dvh - 370px), 480px);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.write > .sheet {
+  padding-top: 6px;
+}
+
+.wr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wr-top .back-link {
+  margin: 0 0 0 -8px;
+}
+
+.wr-top .seg button {
+  min-width: 80px;
+}
+
+.wr-head {
+  position: relative;
+  min-height: 62px;
+  padding-top: 4px;
+}
+
+.wr-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+}
+
+.wr-romaji {
+  font-family: var(--font-brush);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.wr-script {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.wr-name .icon-btn {
+  margin: -4px 0;
+}
+
+.wr-note {
+  margin: -3px 0 0;
+  line-height: 1.4;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wr-head .stamp.praise {
+  top: 13px;
+  right: 0;
+  animation-delay: 0s;
+}
+
+/* 習字格：在上面滑動是寫字，不是捲動頁面 */
+.wr-cell {
+  display: block;
+  box-sizing: content-box;
+  width: var(--cell);
+  height: var(--cell);
+  margin: 0 auto;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 拗音是兩格 */
+.wr-cell.is-wide {
+  width: min(100%, var(--cell) * 2);
+  height: auto;
+  aspect-ratio: 2;
+  box-sizing: border-box;
+}
+
+.wr-cell path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wr-grid {
+  stroke: var(--rule);
+  stroke-width: 1px;
+  stroke-dasharray: 4 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.wr-cell .wr-grid {
+  stroke-linecap: butt;
+}
+
+.wr-divide {
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.wr-model {
+  stroke: var(--rule);
+  stroke-width: 8;
+}
+
+.wr-ink {
+  stroke: var(--ink);
+  stroke-width: 5.5;
+}
+
+/* 現在該寫的那一筆：圓點是起筆，虛線和箭頭是方向 */
+.wr-guide {
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+  stroke-dasharray: 2.4 2.6;
+}
+
+#wr-arrow path,
+.wr-start {
+  fill: var(--ink);
+}
+
+.wr-miss {
+  stroke: var(--miss);
+  stroke-width: 5.5;
+  animation: wr-fade 0.7s ease-in forwards;
+}
+
+@keyframes wr-fade {
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* 看筆順：先收起寫好的字和虛線，一筆一筆畫出來 */
+.wr-cell.is-demo > .wr-ink,
+.wr-cell.is-demo > .wr-guide,
+.wr-cell.is-demo > .wr-start {
+  visibility: hidden;
+}
+
+.wr-demo {
+  stroke: var(--ink);
+  stroke-width: 6.5;
+  stroke-dasharray: 1 1;
+  animation: wr-draw linear backwards;
+}
+
+@keyframes wr-draw {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+
+.wr-num {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 2.5;
+  paint-order: stroke;
+  font-family: var(--font-ui);
+  font-size: 8px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  animation: wr-appear 0.15s backwards;
+}
+
+@keyframes wr-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.wr-status {
+  min-height: 24px;
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+.wr-status.bad {
+  color: var(--miss);
+}
+
+.wr-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.wr-credit {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.wr-credit a {
+  color: inherit;
+}
+
+.tab-bar.wr-bar {
+  max-width: 504px;
+  margin: 12px auto 0;
+  padding-left: 10px;
+}
+
+.wr-bar .btn {
+  flex: 1;
+}
+
 /* 點假名後浮上來的對照紙條 */
 .detail {
   position: fixed;
@@ -1040,13 +1273,20 @@ button {
   max-width: 520px;
   margin: 0 auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 10px 6px 10px 12px;
   background: var(--paper);
   border: 1.5px solid var(--ink);
   border-radius: var(--r);
   box-shadow: var(--lift);
+}
+
+/* 練習寫：紙條最下面一整列 */
+.d-write {
+  flex: 1 0 calc(100% - 6px);
+  margin-right: 6px;
 }
 
 .pair {

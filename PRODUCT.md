@@ -27,6 +27,7 @@ Practice adapts to the learner. The quiz records right answers, wrong answers an
 - Sentence questions come in three kinds: put the shuffled chunks in order (two extra chunks mixed in; other natural word orders also count, and the example's own order is then shown), read a sentence and pick its meaning, or hear it and pick its meaning.
 - Situational questions cover eight scenes (greetings, self-introduction, restaurant, convenience store, asking the way at a station, shopping, hotel, feeling ill). Each asks what to say in a situation, or how to reply to what someone says; wrong options are mostly phrases that mean something reasonable but suit a different situation, and every option's meaning and an explanation appear after answering. The situational tab bar offers both practices, 情境題 and 例句, as equal buttons.
 - Tapping a kana plays its sound through the browser's Japanese voice.
+- From a kana's slip on the chart, 練習寫 opens a writing page: the learner writes it stroke by stroke in a practice cell with a finger, pen or mouse. 描著寫 shows a pale model with the current stroke's start and direction; 自己寫 shows only the romaji and brings the model back when the kana is finished. Each stroke is judged as it is written (order, direction, shape, place), and a miss says what was wrong and is written again. All 104 kana can be written in both scripts. Writing does not count towards mastery, which is about recognising kana; the tolerances were tuned on simulated handwriting and need checking with real learners.
 - Items already practised come back on a schedule: after 1, 3, 7, 14, 30 and 60 days while they are answered right each time, and the same day after a miss. Each tab shows how many are due today (a count beside the tab name and a slip at the top of the page) and starts a review of up to 20 of them without the setup screen. Reviews ignore the selected range.
 - After a word answer, a dictionary-style entry explains the word with an example sentence.
 - Small っ and the long mark ー are taught as beats, not as sounds: a section at the end of the chart explains them with pairs to listen to, entries of words that have them write the word out beat by beat, and questions that ask for the reading or the spelling include the word with that beat missing as a wrong option. They are not quizzed on their own.
@@ -50,6 +51,7 @@ Practice adapts to the learner. The quiz records right answers, wrong answers an
 
 ## Evidence on Hand
 
+- Stroke order and shapes in `src/strokes.js` come from KanjiVG (CC BY-SA 3.0, credited on the writing page).
 - 104 kana with romaji in `src/kana.js`; about 300 words with meanings, notes and example sentences in `src/words.js` and `src/dict.js`. The 293 example sentences are written in kana with a space between chunks, which the sentence quiz relies on. The 56 situational questions in `src/scenes.js` and the alternative word orders in `src/orders.js` were written for this app and have not yet been checked by a native speaker.
 - No user research with real learners yet. A usability test outline exists but has not been run.
 

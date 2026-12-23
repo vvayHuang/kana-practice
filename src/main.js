@@ -1,9 +1,11 @@
 import './style.css';
 import { renderChart } from './chart.js';
 import { mountQuiz } from './quiz.js';
+import { renderWrite } from './write.js';
 import { renderWordbook } from './wordbook.js';
 import { renderSentencebook } from './sentencebook.js';
 import { renderScene } from './scenebook.js';
+import { BY_KANA } from './kana.js';
 import { SCENE_BY_ID } from './scenes.js';
 import { initSpeech } from './speech.js';
 import { getPref, setPref, onRecord, onStatsChange, today } from './store.js';
@@ -65,6 +67,7 @@ initSync();
 // 簡單的 hash 路由。每個分頁先看熟悉度，再從底部的按鈕進去練習：
 //   #kana 五十音表 → #kana/quiz 練習假名
 //   #kana/beats 五十音表，捲到最下面的促音・長音
+//   #kana/write/あ 描字：一筆一筆寫這個假名
 //   #words 單字本 → #words/quiz 練習單字
 //   #sentences 情境題的卡片和單字的例句 → #sentences/quiz 練習例句、#scenes/quiz 練習情境題
 //   #kana/review、#words/review、#sentences/review、#scenes/review 今天該複習的題目
@@ -98,12 +101,24 @@ function sceneRoute(h) {
   return m[2] ? (v) => mountQuiz(v, 'scene', { scene: m[1] }) : (v) => renderScene(v, m[1]);
 }
 
+// 描字的網址：#kana/write/假名（一律用平假名；寫平假名還是片假名看五十音表選的）
+function writeRoute(h) {
+  try {
+    const kana = decodeURIComponent(h.match(/^kana\/write\/(.+)$/)[1]);
+    return BY_KANA[kana] ? [`kana/write/${encodeURIComponent(kana)}`, (v) => renderWrite(v, kana)] : null;
+  } catch {
+    return null; // 不是描字的網址
+  }
+}
+
 // 回傳 [網址名稱, 畫面]。舊網址：#chart 是五十音表；#quiz 是以前的測驗頁，看上次練的是假名還是單字
 function resolve(hash) {
   const h = hash.replace(/^#/, '');
   if (Object.hasOwn(ROUTES, h)) return [h, ROUTES[h]];
   const scene = sceneRoute(h);
   if (scene) return [h, scene];
+  const write = writeRoute(h);
+  if (write) return write;
   const name = h === 'quiz' ? (getPref('quizContent', 'kana') === 'word' ? 'words/quiz' : 'kana/quiz') : 'kana';
   return [name, ROUTES[name]];
 }
