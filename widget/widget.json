@@ -1,0 +1,19 @@
+{"skill": "3d5867d2.ef105f4c", "harness": "1.1", 
+  "name": "假名練習",
+  "prompt": "把 kana-practice（日文五十音練習）做成 iPhone 主畫面的小工具：看假名選拼音，馬上知道對錯，看得到今天練了幾題、哪些假名記熟了、哪些常錯",
+  "look": {
+    "level": 3,
+    "style": "Practice cell",
+    "idea": "One kana to read, answered on the spot",
+    "hero": "The kana, handwritten in a practice cell",
+    "archetype": "tiles",
+    "palette": "white paper and ink, crimson only for misses, vermilion only for the seal, dark ink-blue at night",
+    "type": "default, choices semibold"
+  },
+  "hosts": [],
+  "location": false,
+  "input": true,
+  "settings": [],
+  "connector": null,
+  "updates": [{ "kind": "clock", "origin": "inferred", "every": 240 }]
+}

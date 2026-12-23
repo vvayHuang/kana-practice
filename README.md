@@ -162,6 +162,15 @@ npm run build:artifact
 
 「裝置」其實是瀏覽器裡存的一個編號：換瀏覽器、用無痕視窗，或網站資料被清掉後，會變成新的一份，所以份數常比實際的裝置多。雲按鈕因此不顯示數字，只在清單上列出每一份。
 
+## iPhone 小工具
+
+`widget/` 是放在 iPhone 主畫面和鎖定畫面的小工具，要在 iPhone 的 Claude app 裡加（iOS 26.4 以上）。它不是網站的一部分，打包時不會用到，是另外一個 Claude artifact。
+
+- `widget/widget.js`：小工具本身。看假名選拼音，馬上顯示對錯和例字；中型以上有四個選項，大型以上多一張五十音表。
+- `widget/widget.json`：名稱和說明。
+
+小工具讀不到網站的紀錄，它自己記每個假名最近 5 次的對錯。熟練度和選項的挑法照網站的 `store.js` 和 `kana.js` 簡化，筆順取自 `src/strokes.js`，例字大多取自 `src/words.js`；網站改了這些，小工具不會自動跟著改。
+
 ## 筆順資料的授權
 
-`src/strokes.js` 的筆順取自 [KanjiVG](https://kanjivg.tagaini.net/)，© Ulrich Apel，以 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授權。只取了假名、把座標四捨五入並改了格式；這個檔案同樣以 CC BY-SA 3.0 授權。描字畫面下方和每張習字帖的最下面都有標示來源，請保留。
+`src/strokes.js` 的筆順取自 [KanjiVG](https://kanjivg.tagaini.net/)，© Ulrich Apel，以 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授權。只取了假名、把座標四捨五入並改了格式；這個檔案和 `widget/widget.js` 裡的筆畫資料同樣以 CC BY-SA 3.0 授權。描字畫面下方和每張習字帖的最下面都有標示來源，請保留。

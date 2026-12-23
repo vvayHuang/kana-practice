@@ -1,0 +1,56 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "One kana at a time, big; the romaji choices to tap; right or wrong at once; how many answered today of the goal; which kana are mastered or often missed",
+  "asked": "the owner's own app look: a calligraphy practice sheet, white paper, ink as the main color, crimson only for wrong answers, a vermilion seal for right ones",
+  "theme": false,
+  "build": "word",
+  "things": ["practice cell with dashed guides", "karuta card", "station name sign", "ink brush stroke", "vermilion teacher's seal", "fifty-sound wall chart"],
+  "ideas": [
+    {
+      "name": "Practice cell",
+      "body": "one square manuscript cell with a thin ink frame and dashed cross guides, on white paper",
+      "holds": "the cell holds the kana drawn stroke by stroke in ink; the choices stand beside it as plain keys; the seal marks the goal",
+      "detail": "no paper texture, no brush, no shadow",
+      "own": true,
+      "ground": "#FBFAF6, #15171C, #9C1747, #CC3A1E, #1D6B3E; dark #12151C",
+      "type": "default",
+      "rows": "the fifty-sound chart as small cells: filled when mastered, crimson and framed when often missed",
+      "fit": 5
+    },
+    {
+      "name": "Station sign",
+      "body": "a wide white board with one green band near its foot, like a platform name board",
+      "holds": "the board holds the kana, the band fills from the left with today's answers",
+      "detail": "no railway logo, no line codes",
+      "own": true,
+      "ground": "#F4F6F5, #14211B, #1F7A4D; dark #0F1A15",
+      "type": "default",
+      "rows": "kana as stops on the band",
+      "fit": 4
+    },
+    {
+      "name": "Karuta card",
+      "body": "one tall reading card with a colored edge and a round field at the top right",
+      "holds": "the round field holds the kana, the card's lower half the choices",
+      "detail": "no illustration on the card",
+      "own": true,
+      "ground": "#0F4C5C, #FFFFFF, #F2C14E; dark #0A2F39",
+      "type": "rounded",
+      "rows": "won cards as a small stack count",
+      "fit": 3
+    },
+    {
+      "name": "Quiet card",
+      "body": "white card, ink and gray text, one blue for the icon and the progress line",
+      "holds": "the kana large at the left, choices at the right, the line shows today",
+      "detail": "no frame, no guides",
+      "own": false,
+      "ground": "#FFFFFF, #16181D, #2B5FD9; dark #14161B",
+      "type": "default",
+      "rows": "often missed kana with their romaji in gray",
+      "fit": 4,
+      "calm": true
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# iphone-widget-builder 檢查時產生的檔案
+*
+!.gitignore
+!widget.js
+!widget.json
+!look.json
